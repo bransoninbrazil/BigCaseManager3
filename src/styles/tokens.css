@@ -1,0 +1,340 @@
+/* =====================================================================
+   BigCaseManager2 · tokens.css（0.0.1）
+   唯一的变量出处。组件 / 视图 css 只用 var(--bcm2-*)，不写色值。
+   暗色只在本文件覆盖变量；视图文件里不出现 .theme-dark。
+   作用域：插件根 .bcm2-root、设置页 .bcm2-settings、错误面板 .bcm2-error-panel（后两者可能不在插件根里）。
+   色值沿用 v5.0.4（6ad49fb）：例行青绿 #30b0c7、未完事项灰、一级 PRIMARY_COLOR。
+   ===================================================================== */
+
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  color-scheme: light;
+  /* ---------- 字体 ---------- */
+  --bcm2-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+  --bcm2-font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* 字号：12 提示 · 13 事项 · 14 说明 · 15 组标题 · 17 页标题 · 20 弹窗标题 */
+  --bcm2-fs-hint: 12px;
+  --bcm2-fs-item: 14px;
+  --bcm2-fs-body: 14px;
+  --bcm2-fs-group: 16px;
+  --bcm2-fs-page: 20px;
+  --bcm2-fs-dialog: 20px;
+  --bcm2-fw-regular: 400;
+  --bcm2-fw-medium: 500;
+  --bcm2-fw-title: 600;
+  --bcm2-lh-tight: 1.3;
+  --bcm2-lh-body: 1.45;
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --bcm2-sp-1: 4px;
+  --bcm2-sp-2: 8px;
+  --bcm2-sp-3: 12px;
+  --bcm2-sp-4: 16px;
+  --bcm2-sp-5: 24px;
+  --bcm2-sp-6: 32px;
+  --bcm2-sp-7: 48px;
+  --bcm2-page-pad: 20px;
+
+  /* ---------- 尺寸 ---------- */
+  --bcm2-h-chip: 20px;     /* 标签胶囊 */
+  --bcm2-h-ctrl: 32px;     /* 工具条按钮、分段 */
+  --bcm2-h-field: 36px;    /* 输入框、下拉 */
+  --bcm2-h-field-sm: 32px; /* 行内编辑里的输入框 */
+  --bcm2-w-date: 132px;    /* 原生日期框最小舒适宽 */
+  --bcm2-w-time: 120px;    /* 原生时刻框宽（不随栏宽拉长） */
+  --bcm2-h-row: 44px;      /* 列表行最小高 */
+  --bcm2-h-group: 48px;    /* 分组头 */
+  --bcm2-w-check: 18px;    /* 圆点完成 */
+  --bcm2-w-bar: 3px;       /* 一级色条 */
+  --bcm2-w-rowact: 28px;   /* 行尾图标按钮 */
+  --bcm2-hit-min: 44px;    /* 手机点击区最小边（审合 PRD：窗宽 <640） */
+
+  /* ---------- 圆角 ---------- */
+  --bcm2-r-tag: 6px;
+  --bcm2-r-ctrl: 11px;
+  --bcm2-r-row: 10px;
+  --bcm2-r-card: 14px;
+  --bcm2-r-pop: 16px;
+  --bcm2-r-sheet: 18px;
+  --bcm2-r-pill: 980px;
+
+  /* ---------- 层级（弹层都挂在插件根内） ---------- */
+  --bcm2-z-sticky: 10;
+  --bcm2-z-pop: 40;
+  --bcm2-z-confirm: 50;
+  --bcm2-z-toast: 60;
+
+  /* ---------- 动效：减速、不回弹 ---------- */
+  --bcm2-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bcm2-dur-micro: 140ms;
+  --bcm2-dur-pop: 200ms;
+  --bcm2-dur-leave: 420ms;
+  --bcm2-done-delay: 600ms;  /* 圆点完成后淡出前的停顿，供 JS 读取 */
+  --bcm2-toast-life: 3000ms; /* 提示条自动关闭，供 JS 读取 */
+  --bcm2-dur-spin: 900ms;    /* 保存中圆点转圈一周 */
+  --bcm2-spin-count: infinite;
+
+  /* ---------- 颜色 · 浅色 ---------- */
+  --bcm2-bg: #f3f5fa;
+  --bcm2-surface: #ffffff;
+  --bcm2-surface-2: #f8f9fd;
+  --bcm2-text: #182338;
+  --bcm2-text-2: #35445d;
+  --bcm2-text-3: #65748b;
+  --bcm2-text-4: #8793a6;
+  --bcm2-line: rgba(32, 48, 78, 0.09);
+  --bcm2-line-strong: rgba(32, 48, 78, 0.18);
+  --bcm2-sep: rgba(32, 48, 78, 0.22);
+  --bcm2-fill: rgba(46, 64, 100, 0.045);
+  --bcm2-fill-2: rgba(46, 64, 100, 0.09);
+  --bcm2-seg-track: #edf0f7;
+  --bcm2-seg-thumb: #ffffff;
+  --bcm2-field-bg: #ffffff;
+  --bcm2-field-border: rgba(44, 62, 96, 0.18);
+
+  --bcm2-accent: #4f5ed7;
+  --bcm2-accent-ink: #ffffff;
+  --bcm2-accent-soft: rgba(79, 94, 215, 0.11);
+  --bcm2-accent-soft-2: rgba(79, 94, 215, 0.2);
+  --bcm2-focus: rgba(79, 94, 215, 0.42);
+  --bcm2-accent-hover: color-mix(in srgb, var(--bcm2-accent) 88%, #000);
+  --bcm2-accent-press: color-mix(in srgb, var(--bcm2-accent) 82%, #000);
+  --bcm2-tip-link: color-mix(in srgb, var(--bcm2-accent) 60%, #fff);
+  --bcm2-shadow-thumb: 0 2px 5px rgba(33, 47, 83, 0.12), 0 0 0 1px rgba(33, 47, 83, 0.03);
+  --bcm2-shadow-press: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+  --bcm2-green: #248a3d;
+  --bcm2-green-soft: rgba(52, 199, 89, 0.16);
+  --bcm2-orange: #c45600;
+  --bcm2-orange-soft: rgba(255, 149, 0, 0.18);
+  --bcm2-red: #b42318;
+  --bcm2-red-soft: rgba(255, 59, 48, 0.12);
+
+  /* 类型色：例行 = 青绿；未完事项 = 灰（沿用 5.0.4 回收站来源标签） */
+  --bcm2-routine: #30b0c7;
+  --bcm2-routine-ink: #0e7c8f;
+  --bcm2-routine-soft: rgba(48, 176, 199, 0.14);
+  --bcm2-pending: #8e8e93;
+  --bcm2-pending-ink: #3a3a3c;
+  --bcm2-pending-soft: rgba(118, 118, 128, 0.14);
+
+  /* 一级目录色（沿用 v5.0.4 PRIMARY_COLOR / PRIORITY_COLOR；暗色沿用 data-200 暗色变体） */
+  --bcm2-l1-work: #ff3b30;       /* 工作 */
+  --bcm2-l1-personal: #0a84ff;   /* 个人 */
+  --bcm2-l1-misc: #ffcc00;         /* 示例甲 */
+  --bcm2-l1-course: #34c759;     /* 课程 */
+  --bcm2-l1-trip: #a2845e;       /* 行程 */
+  --bcm2-l1-priority: #af52de;   /* 重点分类 */
+  --bcm2-l1-temp: #8e8e93;       /* 临时追加工作 */
+  --bcm2-l1-none: #aeaeb2;       /* 未分类 / 目录里新加、无色键的一级 */
+  /* 一级颜色键（B 契约 0.0.1：界面在元素上内联 --bcm2-c: var(--bcm2-color-<key>)） */
+  --bcm2-color-trip: var(--bcm2-l1-trip);
+  --bcm2-color-personal: var(--bcm2-l1-personal);
+  --bcm2-color-work: var(--bcm2-l1-work);
+  --bcm2-color-course: var(--bcm2-l1-course);
+  --bcm2-color-misc: var(--bcm2-l1-misc);
+  --bcm2-color-priority: var(--bcm2-l1-priority);   /* 工作›重点 */
+  --bcm2-color-c1: #ff9500;   /* 橙 */
+  --bcm2-color-c2: #5856d6;   /* 靛 */
+  --bcm2-color-c3: #ff2d55;   /* 玫红 */
+  --bcm2-color-c4: #00c7be;   /* 薄荷 */
+  --bcm2-color-c5: #5e7ea8;   /* 石板蓝 */
+  --bcm2-color-c6: #8a9a3c;   /* 橄榄 */
+  --bcm2-color-c7: #c98b8b;   /* 玫瑰灰 */
+  --bcm2-color-c8: #c69a63;   /* 沙色 */
+
+  /* 胶囊着色：底 = 色 × bg-amt；字 = 色 混 ink-mix */
+  --bcm2-chip-bg-amt: 14%;
+  --bcm2-chip-ink-mix: #000000;
+  --bcm2-chip-ink-amt: 30%;
+
+  /* ---------- 阴影 / 毛玻璃（只给浮层） ---------- */
+  --bcm2-shadow-card: 0 0 0 0.5px var(--bcm2-line), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bcm2-shadow-pop: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --bcm2-shadow-sheet: 0 12px 48px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --bcm2-pop-bg: rgba(255, 255, 255, 0.92);
+  --bcm2-pop-blur: saturate(180%) blur(20px);
+  --bcm2-scrim: rgba(0, 0, 0, 0.18);
+  --bcm2-tip-bg: rgba(30, 30, 30, 0.92);
+  --bcm2-tip-ink: #ffffff;
+}
+
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  color-scheme: dark;
+  --bcm2-bg: #121722;
+  --bcm2-surface: #1b2230;
+  --bcm2-surface-2: #242d3d;
+  --bcm2-text: #f1f4fb;
+  --bcm2-text-2: #d0d8e7;
+  --bcm2-text-3: #a4b0c4;
+  --bcm2-text-4: #8390a6;
+  --bcm2-line: rgba(218, 228, 246, 0.09);
+  --bcm2-line-strong: rgba(218, 228, 246, 0.19);
+  --bcm2-sep: rgba(183, 198, 222, 0.24);
+  --bcm2-fill: rgba(218, 228, 246, 0.055);
+  --bcm2-fill-2: rgba(218, 228, 246, 0.11);
+  --bcm2-seg-track: #252e3e;
+  --bcm2-seg-thumb: #394457;
+  --bcm2-field-bg: #202939;
+  --bcm2-field-border: rgba(218, 228, 246, 0.15);
+
+  --bcm2-accent: #9aa7ff;
+  --bcm2-accent-ink: #141b2a;
+  --bcm2-accent-soft: rgba(154, 167, 255, 0.18);
+  --bcm2-accent-soft-2: rgba(154, 167, 255, 0.28);
+  --bcm2-focus: rgba(154, 167, 255, 0.58);
+  --bcm2-shadow-thumb: 0 2px 7px rgba(0, 0, 0, 0.35);
+  --bcm2-green: #30d158;
+  --bcm2-green-soft: rgba(48, 209, 88, 0.2);
+  --bcm2-orange: #ff9f0a;
+  --bcm2-orange-soft: rgba(255, 159, 10, 0.22);
+  --bcm2-red: #ff6961;
+  --bcm2-red-soft: rgba(255, 105, 97, 0.2);
+
+  --bcm2-routine: #40c8e0;
+  --bcm2-routine-ink: #5ac8e0;
+  --bcm2-routine-soft: rgba(64, 200, 224, 0.18);
+  --bcm2-pending: #98989d;
+  --bcm2-pending-ink: #d1d1d6;
+  --bcm2-pending-soft: rgba(118, 118, 128, 0.24);
+
+  --bcm2-l1-work: #ff453a;
+  --bcm2-l1-personal: #0a84ff;
+  --bcm2-l1-misc: #ffd60a;
+  --bcm2-l1-course: #30d158;
+  --bcm2-l1-trip: #ac8e68;
+  --bcm2-l1-priority: #bf5af2;
+  --bcm2-l1-temp: #98989d;
+  --bcm2-l1-none: #7c7c80;
+  /* 一级颜色键暗色：前 6 个随 --bcm2-l1-* 自动切换 */
+  --bcm2-color-c1: #ff9f0a;
+  --bcm2-color-c2: #5e5ce6;
+  --bcm2-color-c3: #ff375f;
+  --bcm2-color-c4: #63e6e2;
+  --bcm2-color-c5: #7f9cc4;
+  --bcm2-color-c6: #a6b85a;
+  --bcm2-color-c7: #d9a3a3;
+  --bcm2-color-c8: #e0b88a;
+
+  --bcm2-chip-bg-amt: 22%;
+  --bcm2-chip-ink-mix: #ffffff;
+  --bcm2-chip-ink-amt: 12%;
+
+  --bcm2-shadow-card: 0 0 0 1px var(--bcm2-line), 0 2px 8px rgba(0, 0, 0, 0.14);
+  --bcm2-shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --bcm2-shadow-sheet: 0 16px 56px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --bcm2-pop-bg: rgba(35, 44, 59, 0.94);
+  --bcm2-scrim: rgba(4, 9, 19, 0.48);
+  --bcm2-tip-bg: rgba(72, 72, 74, 0.96);
+}
+
+/* ---------- 一级目录 → 颜色：界面在元素上内联 --bcm2-c: var(--bcm2-color-<key>) 并带 data-color="<key>"；
+   空/未知一级两者都不写，组件里回退灰。这里只按键补「字色加深」等少量修正。 ---------- */
+.bcm2-root [data-color="misc"] { --bcm2-chip-ink-amt: 42%; }
+body.theme-dark .bcm2-root [data-color="misc"] { --bcm2-chip-ink-amt: 12%; }
+
+/* 尊重系统「减少动态效果」 */
+@media (prefers-reduced-motion: reduce) {
+  :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+    --bcm2-dur-micro: 0ms;
+    --bcm2-dur-pop: 0ms;
+    --bcm2-dur-leave: 0ms;
+    --bcm2-spin-count: 0;      /* 保存中只显示静止半环 */
+  }
+}
+
+/* ---------- 0.0.2：行菜单 / 环节悬窗 / 拖放 / 「急」 ---------- */
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-w-chain: 312px;           /* 环节悬窗宽（0.0.3 放宽：日期列装得下 YYYY-MM-DD） */
+  --bcm2-w-menu: 176px;            /* 行菜单最小宽 */
+  --bcm2-h-menu: 30px;             /* 行菜单项高；窄档改用 --bcm2-hit-min */
+  --bcm2-drag-dim: 0.4;            /* 拖动源透明度 */
+  --bcm2-drop-line: 2px;           /* 落点线粗 */
+  --bcm2-urgent: color-mix(in srgb, var(--bcm2-orange) 62%, var(--bcm2-text-3));
+}
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-urgent: color-mix(in srgb, var(--bcm2-orange) 72%, var(--bcm2-text-3));
+}
+
+/* ---------- 0.0.3：当下清单 ---------- */
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-today-gap: var(--bcm2-sp-3);      /* 卡间距 */
+  --bcm2-drop-deny-line: var(--bcm2-text-4);
+  --bcm2-drop-deny-fill: rgba(120, 120, 128, 0.08);
+  --bcm2-drop-over-fill: color-mix(in srgb, var(--bcm2-accent) 7%, var(--bcm2-surface));
+  --bcm2-danger: #b42318;                   /* 警示字（拖放拒绝原因等），同 --bcm2-red */
+  --bcm2-drop-hint-bg: color-mix(in srgb, #b42318 8%, var(--bcm2-surface));
+  --bcm2-drop-hint-line: color-mix(in srgb, #b42318 24%, transparent);
+}
+/* 圆点完成后淡出 0.6 秒（B：TODAY_LEAVE_MS = 600），只作用于当下清单页 */
+.bcm2-root .bcm2-view[data-view="today"] { --bcm2-dur-leave: 600ms; }
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-drop-deny-fill: rgba(118, 118, 128, 0.30);  /* 0.0.4：0.16 在暗色卡面上几乎看不出 */
+  --bcm2-drop-over-fill: color-mix(in srgb, var(--bcm2-accent) 14%, var(--bcm2-surface));
+  --bcm2-danger: #ff6961;
+  --bcm2-drop-hint-bg: color-mix(in srgb, #ff6961 16%, var(--bcm2-surface));
+  --bcm2-drop-hint-line: color-mix(in srgb, #ff6961 32%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bcm2-root .bcm2-view[data-view="today"] { --bcm2-dur-leave: 0ms; }
+}
+
+/* ---------- 0.0.4：日历页 ---------- */
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-cal-fs-title: 20px;            /* 月份标题 / 当天列表日期 */
+  --bcm2-cal-month-h: 640px;            /* 月视图网格总高（Max）：4/5/6 行按 1fr 均分 */
+  --bcm2-cal-month-h-80: 520px;         /* 80% 档 */
+  --bcm2-cal-scroll-max: 360px;         /* 拉长且 ≥14 条：格内滚动高 */
+  --bcm2-cal-tools-w: 152px;            /* 当天列表操作列：来源标签 ≤60 + 3×28 + 间距 */
+  --bcm2-cal-tools-w-narrow: calc(var(--bcm2-hit-min) + 4px);   /* 窄档行尾让位：只算 44 钮，来源标签折到第二行 */
+  --bcm2-w-cal-card: 248px;             /* 例行悬停卡宽 */
+  /* 一级色条目：淡底比例 / 字色向一级色靠的比例（其余混正文色）——克制、明暗都可读 */
+  --bcm2-cal-entry-bg-amt: 13%;
+  --bcm2-cal-entry-ink-amt: 58%;
+  --bcm2-cal-out-bg: #fafafc;           /* 非本月格 */
+  --bcm2-cal-selected-bg: color-mix(in srgb, var(--bcm2-accent) 5%, var(--bcm2-surface));
+}
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-cal-entry-bg-amt: 24%;
+  --bcm2-cal-entry-ink-amt: 42%;        /* 暗色正文是浅色，混得少一点保证对比 */
+  --bcm2-cal-out-bg: #18181a;
+  --bcm2-cal-selected-bg: color-mix(in srgb, var(--bcm2-accent) 12%, var(--bcm2-surface));
+}
+
+/* ---------- 0.0.6：Excel 表格（尺寸；颜色沿用上面的 surface / line / accent） ---------- */
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-xl-h-row: 32px;            /* 表体行最小高（宽档） */
+  --bcm2-xl-h-head: 32px;           /* 表头行高 */
+  --bcm2-xl-w-rowhead: 76px;        /* 行头：色条 + 删除/丢弃（要装得下两字，不竖排） */
+  --bcm2-xl-w-kind: 88px;
+  --bcm2-xl-w-primary: 72px;
+  --bcm2-xl-w-secondary: 96px;
+  --bcm2-xl-w-case: 140px;
+  --bcm2-xl-w-short: 80px;
+  --bcm2-xl-w-work: 200px;
+  --bcm2-xl-w-target: 100px;
+  --bcm2-xl-w-rhythm: 108px;
+  --bcm2-xl-w-due: 120px;
+  --bcm2-xl-w-status: 80px;
+  --bcm2-xl-w-note: 160px;
+  --bcm2-xl-w-people: 108px;
+  --bcm2-xl-w-pop: 260px;           /* 下拉 / 筛选卡最小宽 */
+  --bcm2-xl-freeze-shadow: 8px 0 8px -8px rgba(0, 0, 0, 0.12);
+}
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-xl-freeze-shadow: 8px 0 10px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 0.0.7：人员（回收站标签、未识别标记）+ 只读置灰 ---------- */
+:is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-person: #5856d6;
+  --bcm2-person-ink: #3d3bb8;
+  --bcm2-person-soft: rgba(88, 86, 214, 0.14);
+  /* 只读/禁用控件：同一透明度，明暗都用这个值；光标在组件里统一 not-allowed */
+  --bcm2-disabled-opacity: 0.4;
+}
+body.theme-dark :is(.bcm2-root, .bcm2-settings, .bcm2-error-panel) {
+  --bcm2-person: #5e5ce6;
+  --bcm2-person-ink: #c7c6ff;
+  --bcm2-person-soft: rgba(94, 92, 230, 0.24);
+  --bcm2-disabled-opacity: 0.4;
+}

@@ -1,0 +1,537 @@
+/* =====================================================================
+   BigCaseManager2 · app.css（0.0.1；0.0.5 窄屏页头收紧）—— 壳：根 / 页头 / 时区 / 标签 / 数据源 / 重新读取 / 只读条 / 提示条 / 错误面板
+   DOM：/workspace/bcm2/b/dom-001.md §1。只用 var(--bcm2-*)。
+   ===================================================================== */
+
+/* ---------- 根：容器查询的容器；视图区内部滚动，弹层层贴根 ---------- */
+.bcm2-root {
+  container: bcm2 / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  background: var(--bcm2-bg);
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-body) / var(--bcm2-lh-body) var(--bcm2-font);
+  -webkit-font-smoothing: antialiased;
+}
+.bcm2-root *,
+.bcm2-root *::before,
+.bcm2-root *::after { box-sizing: border-box; }
+
+/* ---------- 页头：标题 · 时区 | 标签 | 数据源 · 重新读取 ---------- */
+.bcm2-root .bcm2-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  padding: var(--bcm2-sp-3) var(--bcm2-page-pad);
+  border-bottom: 0.5px solid var(--bcm2-line);
+  background: var(--bcm2-surface);
+}
+.bcm2-root .bcm2-title {
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-page);
+  font-weight: var(--bcm2-fw-title);
+  letter-spacing: -0.01em;
+  line-height: var(--bcm2-h-ctrl);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-tz {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-tz::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M8 4.6V8l2.3 1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M8 4.6V8l2.3 1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* 标签：浅灰轨道分段（与 .bcm2-seg 同一画法） */
+.bcm2-root .bcm2-tabs {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: var(--bcm2-h-ctrl);
+  margin-left: var(--bcm2-sp-2);
+  padding: 2px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-seg-track);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.bcm2-root .bcm2-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-tab:hover { color: var(--bcm2-text); }
+.bcm2-root .bcm2-tab[aria-selected="true"] {
+  background: var(--bcm2-seg-thumb);
+  box-shadow: var(--bcm2-shadow-thumb);
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-tab-count {
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-3);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 数据源徽标四种：可写青绿、检查未过浅红、只读灰、沙盒橙。可写要醒目但不刺眼。 */
+.bcm2-root .bcm2-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--bcm2-h-chip);
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-pending-soft);
+  color: var(--bcm2-pending-ink);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-source[data-source="sandbox"] { background: var(--bcm2-orange-soft); color: var(--bcm2-orange); }
+.bcm2-root .bcm2-source[data-source="official-rw"][data-writable="true"] {
+  background: var(--bcm2-green-soft);
+  color: var(--bcm2-green);
+}
+/* official-rw / sandbox 在检查未过时都是强制只读，用同一套浅红提示，和普通「沙盒」橙标区分 */
+.bcm2-root .bcm2-source[data-source="official-rw"][data-writable="false"],
+.bcm2-root .bcm2-source[data-source="sandbox"][data-writable="false"] {
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+/* official-ro（正式数据·只读）走上面的默认灰 */
+
+.bcm2-root .bcm2-reload {
+  display: inline-flex;
+  align-items: center;
+  height: var(--bcm2-h-ctrl);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-accent);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-reload:hover { background: var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-reload:disabled { color: var(--bcm2-text-4); cursor: progress; }
+
+/* 窄窗：标签单独一行，可横向滚动 */
+@container bcm2 (max-width: 639px) {
+  /* 0.0.5 收紧：标题与时区上下叠在左列，沙盒 / 重新读取在右列同一行高内；标签第二行（原来三行） */
+  .bcm2-root .bcm2-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title source reload"
+      "tz    source reload"
+      "tabs  tabs   tabs";
+    gap: 0 var(--bcm2-sp-2);
+    align-items: center;
+    padding-top: var(--bcm2-sp-2);
+    padding-bottom: var(--bcm2-sp-2);
+  }
+  .bcm2-root .bcm2-head > .bcm2-title { grid-area: title; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bcm2-root .bcm2-head > .bcm2-tz { grid-area: tz; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .bcm2-root .bcm2-head > .bcm2-source { grid-area: source; margin-left: 0; }
+  .bcm2-root .bcm2-head > .bcm2-reload { grid-area: reload; }
+  .bcm2-root .bcm2-head > .bcm2-tabs { grid-area: tabs; margin-top: var(--bcm2-sp-2); }
+  .bcm2-root .bcm2-tabs {
+    order: 3;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    margin-left: 0;
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    padding: 2px;
+    overflow-x: visible;
+    row-gap: 2px;
+  }
+  .bcm2-root .bcm2-tab {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-reload {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  /* 短徽标仍在标题右侧；「…只读（检查未过）」较长，改单独一行，避免挤掉标题 */
+  .bcm2-root .bcm2-head:has(> .bcm2-source[data-source="official-rw"][data-writable="false"]),
+  .bcm2-root .bcm2-head:has(> .bcm2-source[data-source="sandbox"][data-writable="false"]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title  reload"
+      "tz     reload"
+      "source source"
+      "tabs   tabs";
+  }
+  .bcm2-root .bcm2-head:has(> .bcm2-source[data-source="official-rw"][data-writable="false"]) > .bcm2-source,
+  .bcm2-root .bcm2-head:has(> .bcm2-source[data-source="sandbox"][data-writable="false"]) > .bcm2-source {
+    height: var(--bcm2-h-chip);
+    max-width: none;
+    margin-top: var(--bcm2-sp-1);
+    padding: 0 8px;
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .bcm2-root .bcm2-notice-close {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+}
+
+/* ---------- 0.0.8 只读条：页头之后、提示条之前。只在沙盒且本机不是写入设备时出现 ---------- */
+.bcm2-root .bcm2-lease {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  padding: var(--bcm2-sp-2) var(--bcm2-page-pad);
+  background: var(--bcm2-orange-soft);
+  color: var(--bcm2-orange);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+.bcm2-root .bcm2-lease-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-lease > .bcm2-btn[data-role="claim-writer"] {
+  flex: none;
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-lease > .bcm2-btn[data-role="claim-writer"]:hover:not(:disabled) {
+  background: var(--bcm2-accent-hover);
+}
+.bcm2-root .bcm2-lease-error {
+  flex: 1 1 100%;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+/* ---------- 启动检查只读条：页头下、租约条上。说明语气，不设修复钮 ---------- */
+.bcm2-root .bcm2-readonly-reason {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  padding: var(--bcm2-sp-2) var(--bcm2-page-pad);
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+.bcm2-root .bcm2-readonly-reason-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-readonly-reason > .bcm2-btn[data-role="go-check"] {
+  flex: none;
+  background: var(--bcm2-surface);
+  color: var(--bcm2-red);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--bcm2-red) 35%, transparent);
+}
+
+/* ---------- 最近修改条：租约下、待写入上。比待写入更安静（已写入，不是队列） ---------- */
+.bcm2-root .bcm2-recent {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  padding: var(--bcm2-sp-2) var(--bcm2-page-pad);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+.bcm2-root .bcm2-recent-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: var(--bcm2-fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-recent > .bcm2-btn[data-role="recent-toggle"] {
+  flex: none;
+  margin-inline-start: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--bcm2-sp-3);
+  background: var(--bcm2-surface);
+  color: var(--bcm2-text);
+  box-shadow: inset 0 0 0 0.5px var(--bcm2-line);
+}
+.bcm2-root .bcm2-recent > .bcm2-btn[data-role="recent-toggle"]:hover:not(:disabled) {
+  background: var(--bcm2-fill-2);
+}
+.bcm2-root .bcm2-recent > .bcm2-btn[data-role="recent-toggle"][aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--bcm2-accent);
+  color: var(--bcm2-accent);
+}
+.bcm2-root .bcm2-recent-list {
+  flex: 1 1 100%;
+  max-height: min(40cqh, 16rem);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+  color: var(--bcm2-text);
+  scrollbar-width: thin;
+}
+.bcm2-root .bcm2-recent-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--bcm2-sp-2);
+  min-height: 36px;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+}
+.bcm2-root .bcm2-recent-item + .bcm2-recent-item {
+  box-shadow: inset 0 0.5px 0 var(--bcm2-line);
+}
+.bcm2-root time.bcm2-recent-time {
+  flex: none;
+  color: var(--bcm2-text-3);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--bcm2-fs-hint);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-recent-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--bcm2-text);
+  overflow-wrap: break-word;
+}
+.bcm2-root .bcm2-recent-item > .bcm2-btn[data-role="undo"] {
+  flex: none;
+  margin-inline-start: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--bcm2-sp-2);
+  background: transparent;
+  color: var(--bcm2-accent);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-recent-item > .bcm2-btn[data-role="undo"]:hover:not(:disabled) {
+  background: var(--bcm2-accent-soft);
+}
+/* 非最近一条 / 检查未过：按钮保留，禁用并变灰（title「只能撤销最近一条」） */
+.bcm2-root .bcm2-recent-item > .bcm2-btn[data-role="undo"]:disabled {
+  opacity: var(--bcm2-disabled-opacity);
+  color: var(--bcm2-text-3);
+  cursor: not-allowed;
+  background: transparent;
+}
+.bcm2-root .bcm2-recent-error[data-kind="error"] {
+  flex: 1 1 100%;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: break-word;
+}
+/* 不给条设 position:relative，避免把 ConfirmDialog 的 .bcm2-layer 困在条内 */
+.bcm2-root .bcm2-recent > .bcm2-layer { flex: none; }
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-readonly-reason,
+  .bcm2-root .bcm2-lease,
+  .bcm2-root .bcm2-recent {
+    gap: var(--bcm2-sp-1) var(--bcm2-sp-2);
+  }
+  .bcm2-root .bcm2-readonly-reason > .bcm2-btn[data-role="go-check"],
+  .bcm2-root .bcm2-lease > .bcm2-btn[data-role="claim-writer"],
+  .bcm2-root .bcm2-recent > .bcm2-btn[data-role="recent-toggle"],
+  .bcm2-root .bcm2-recent-item > .bcm2-btn[data-role="undo"] {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+  .bcm2-root .bcm2-recent-item { min-height: var(--bcm2-hit-min); }
+}
+
+/* ---------- 提示条区 ---------- */
+.bcm2-root .bcm2-notices {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--bcm2-sp-1);
+  padding: 0 var(--bcm2-page-pad);
+}
+.bcm2-root .bcm2-notices:not(:empty) { padding-top: var(--bcm2-sp-2); }
+.bcm2-root .bcm2-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-accent-soft);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-notice[data-kind="error"] { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root .bcm2-notice[data-kind="readonly"] { background: var(--bcm2-pending-soft); color: var(--bcm2-pending-ink); }
+.bcm2-root .bcm2-notice-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-notice-close:hover { background: var(--bcm2-fill-2); opacity: 1; }
+/* 0.1.0：窄档关闭钮 44×44 必须写在 22px 基规之后，否则会被盖掉（正式 008 量为 44×22） */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-notice-close {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+  }
+}
+
+/* ---------- 视图区：唯一滚动容器 ---------- */
+.bcm2-root .bcm2-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--bcm2-sp-3) var(--bcm2-page-pad) var(--bcm2-sp-7);
+}
+
+/* ---------- 错误面板（可能在根内，也可能替代根） ---------- */
+.bcm2-error-panel {
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: var(--bcm2-sp-6) auto;
+  padding: var(--bcm2-sp-5);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card), inset 3px 0 0 var(--bcm2-red);
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-body) / var(--bcm2-lh-body) var(--bcm2-font);
+}
+.bcm2-error-panel > h2 {
+  margin: 0 0 var(--bcm2-sp-2);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-dialog);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-error-panel .bcm2-error-text {
+  margin: 0 0 var(--bcm2-sp-4);
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-surface-2);
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fs-hint) / var(--bcm2-lh-body) var(--bcm2-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}
+.bcm2-error-panel .bcm2-error-retry {
+  display: inline-flex;
+  align-items: center;
+  height: var(--bcm2-h-field);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-4);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-accent);
+  box-shadow: none;
+  color: var(--bcm2-accent-ink);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-error-panel .bcm2-error-retry:hover { background: var(--bcm2-accent-hover); }
+.bcm2-error-panel .bcm2-error-retry:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 2px; }
+
+/* ===== 0.0.1 单 2：未做视图的占位 div.bcm2-placeholder（main.bcm2-view 的唯一子元素） ===== */
+.bcm2-root .bcm2-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  margin: var(--bcm2-sp-6) auto;
+  max-width: 480px;
+  padding: var(--bcm2-sp-5);
+  border: 1px dashed var(--bcm2-line-strong);
+  border-radius: var(--bcm2-r-card);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-group);
+  font-weight: var(--bcm2-fw-medium);
+  text-align: center;
+}

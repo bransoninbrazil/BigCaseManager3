@@ -1,0 +1,523 @@
+/* =====================================================================
+   BigCaseManager2 · today.css（0.0.3）—— 当下清单页
+   DOM：/workspace/bcm2/b-003/dom-003.md + src/views/today/*.tsx @cursor/bcm2-ui-003
+     main.bcm2-view[data-view=today] > div.bcm2-today
+       > div.bcm2-today-toolbar > div.bcm2-today-filters (seg who + chips primary) + button.bcm2-btn[new-item]
+       > div.bcm2-today-cards > section.bcm2-today-card[data-bucket][data-drop=over|deny]
+           > header.bcm2-today-card-head（h3 标题 + 计数） > div.bcm2-today-card-body
+               > p.bcm2-today-empty | section.bcm2-today-group[data-drop] > header.bcm2-today-group-head + div.bcm2-rows
+       > section.bcm2-today-bottom[data-collapsed] > h3 > button.bcm2-today-bottom-toggle[aria-expanded]
+           + div.bcm2-today-bottom-body[role=region][hidden]
+       > section.bcm2-today-done > section.bcm2-group[data-day]
+   三档：>1024 四卡一排；640–1024 两列；<640 单列（逾期→今天→明天→后天，DOM 顺序即视觉顺序）。
+   卡内行是窄卡专用的两行紧凑排版（卡本身是尺寸容器 bcm2-card）；底部分区与已完成沿用未完事项页的整宽列网格。
+   注意：底部分区收起用 [hidden]，本文件凡给 body 写 display 都带 :not([hidden])，不覆盖 UA 的隐藏。
+   ===================================================================== */
+
+.bcm2-root .bcm2-today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+  min-width: 0;
+}
+
+/* ---------- 工具条：筛选在左（谁 + 一级胶囊横向滚动），＋新建事项靠右 ---------- */
+.bcm2-root .bcm2-today-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-filters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-filters > .bcm2-seg { flex: none; }
+.bcm2-root .bcm2-today-filters > .bcm2-chips[data-role="primary"] {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding: 0 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 6px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 6px), transparent 100%);
+}
+.bcm2-root .bcm2-today-filters > .bcm2-chips[data-role="primary"]::-webkit-scrollbar { width: 0; height: 0; }
+.bcm2-root .bcm2-today-filters > .bcm2-chips > .bcm2-chip { flex: none; }
+.bcm2-root .bcm2-today-toolbar > .bcm2-btn[data-role="new-item"] { flex: none; margin-left: auto; }
+
+/* ---------- 四张卡 ---------- */
+.bcm2-root .bcm2-today-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bcm2-today-gap);
+  align-items: start;
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-card {
+  container: bcm2-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 132px;
+  padding: 0 var(--bcm2-sp-3) var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-today-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bcm2-sp-2);
+  min-height: var(--bcm2-h-group);
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-1) var(--bcm2-sp-2);
+  box-sizing: border-box;
+}
+.bcm2-root .bcm2-today-card-title {
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-group);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-today-card-head > .bcm2-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 7px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 20px;
+  text-align: center;
+}
+/* 档位语义：逾期红字红计数，今天蓝计数；明天 / 后天中性 */
+.bcm2-root .bcm2-today-card[data-bucket="overdue"] .bcm2-today-card-title { color: var(--bcm2-red); }
+.bcm2-root .bcm2-today-card[data-bucket="overdue"] .bcm2-today-card-head > .bcm2-count { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root .bcm2-today-card[data-bucket="today"] .bcm2-today-card-head > .bcm2-count { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+
+.bcm2-root .bcm2-today-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-empty {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 64px;
+  margin: 0;
+  color: var(--bcm2-text-4);
+  font-size: var(--bcm2-fs-item);
+}
+
+/* ---------- 卡内分组：一级 › 二级 ---------- */
+.bcm2-root .bcm2-today-group {
+  min-width: 0;
+  padding: 0 var(--bcm2-sp-1);
+  border-radius: var(--bcm2-r-card);
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+/* 组间分隔：0.0.4 改为直线（原 inset 阴影随组圆角两端上翘）；伪元素横贯组宽，不受圆角与拖放描边影响 */
+.bcm2-root .bcm2-today-group + .bcm2-today-group { --bcm2-today-group-pt: var(--bcm2-sp-1); padding-top: var(--bcm2-sp-1); }
+.bcm2-root .bcm2-today-group + .bcm2-today-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 0.5px solid var(--bcm2-line);
+}
+.bcm2-root .bcm2-today-group:is([data-drop="over"], [data-drop="deny"])::before { border-top-color: transparent; }
+.bcm2-root .bcm2-today-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-height: 28px;
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-group-head > .bcm2-bar { height: 12px; }
+.bcm2-root .bcm2-today-group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-today-group-head > .bcm2-count { flex: none; }
+
+/* ---------- 卡内行：两行紧凑排版 ----------
+   ① 圆点 · 名称（急 / 简称 / 事项 / 待补二级）
+   ② 节奏 · 负责人 · 日期 · 状态；③ 当地时刻 / 保存状态（有才占高）；错误另起一行
+   卡内 ItemRow 不带 .bcm2-actions（无 onMore）；行尾铅笔 / 六点在 article 的兄弟 div.bcm2-today-row-tools 里，见下节。 */
+.bcm2-root .bcm2-today-card .bcm2-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas:
+    "dot name   name   name name"
+    ".   rhythm owners due  pill"
+    ".   zone   zone   save save";
+  column-gap: var(--bcm2-sp-2);
+  row-gap: 2px;
+  min-height: var(--bcm2-h-row);
+  padding-block: 6px;
+}
+.bcm2-root .bcm2-today-card .bcm2-row > .bcm2-dot { align-self: start; margin-top: 1px; }
+.bcm2-root .bcm2-today-card .bcm2-row-owners { justify-content: flex-end; }
+.bcm2-root .bcm2-today-card .bcm2-row .bcm2-row-error { grid-row: 4; }
+.bcm2-root .bcm2-today-card .bcm2-row-save > :is(.bcm2-saving, .bcm2-failed) { justify-self: start; }
+/* 卡很窄（两列 / 四列挤）时：负责人让到第三行，日期与状态不被挤掉 */
+@container bcm2-card (max-width: 300px) {
+  .bcm2-root .bcm2-today-card .bcm2-row {
+    grid-template-areas:
+      "dot name   name   name name"
+      ".   rhythm rhythm due  pill"
+      ".   owners zone   save save";
+  }
+  .bcm2-root .bcm2-today-card .bcm2-row-owners { justify-content: flex-start; }
+}
+
+/* ---------- 卡内 / 「全部」区行尾工具：div.bcm2-today-row-tools（铅笔 edit + 六点 drag），article 的兄弟节点 ----------
+   .bcm2-row-wrap 在卡内改为两列网格：article 横跨整行（悬停底色铺满到行尾），工具叠在右列第一行；
+   article 右内边距让出工具宽度，工具中心对齐行的第一行（圆点 / 名称那一行）。编辑表单等其余子节点另起整行。 */
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-undated) .bcm2-row-wrap {
+  --bcm2-today-tool: var(--bcm2-w-rowact);
+  --bcm2-today-tools-w: var(--bcm2-today-tool);
+  --bcm2-today-line1: 16px;            /* 第一行中线距行顶：行上内边距 6 + 第一行高 20 的一半 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-undated) .bcm2-row-wrap:has(> .bcm2-today-row-tools > [data-role="drag"]) {
+  --bcm2-today-tools-w: calc(var(--bcm2-today-tool) * 2 + 2px);
+}
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-undated) .bcm2-row-wrap > * { grid-column: 1 / -1; min-width: 0; }
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-undated) .bcm2-row-wrap > .bcm2-row {
+  grid-row: 1;
+  padding-right: calc(4px + var(--bcm2-today-tools-w) + var(--bcm2-sp-2));
+}
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-undated) .bcm2-row-wrap > .bcm2-today-row-tools {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: calc(var(--bcm2-today-line1) - var(--bcm2-today-tool) / 2);
+  margin-right: calc(4px - var(--bcm2-sp-2));
+}
+/* 与 .bcm2-actions 里的图标钮一致：拖柄平时更淡、行悬停 / 聚焦时加深；拖柄 grab，按住 grabbing */
+.bcm2-root .bcm2-today-row-tools > .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-4); cursor: grab; }
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-row:is(:hover, :focus-within)) > .bcm2-today-row-tools > .bcm2-icon[data-role="drag"],
+.bcm2-root .bcm2-today-row-tools:is(:hover, :focus-within) > .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-today-row-tools > .bcm2-icon[data-role="drag"]:active { cursor: grabbing; }
+/* 指到工具上时 article 仍保持悬停底色（工具在 article 之外） */
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-today-row-tools:is(:hover, :focus-within)) > .bcm2-row:not([aria-expanded="true"]) { background: var(--bcm2-fill); }
+/* 编辑中：铅笔高亮，与 aria-expanded 的行底色呼应 */
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-row[aria-expanded="true"]) > .bcm2-today-row-tools > .bcm2-icon[data-role="edit"] { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+/* 圆点完成淡出时工具一起走 */
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-row[data-state="leaving"]) > .bcm2-today-row-tools { animation: bcm2-leave var(--bcm2-dur-leave) var(--bcm2-ease) forwards; }
+/* 只读：组件给 disabled + title；置灰与页面其他只读一致（0.4 + not-allowed），不出悬停底色、不出 grab */
+.bcm2-root .bcm2-today-row-tools > .bcm2-icon:disabled,
+.bcm2-root .bcm2-today-row-tools > .bcm2-icon:disabled:active { opacity: 0.4; cursor: not-allowed; }
+.bcm2-root .bcm2-today-row-tools > .bcm2-icon:disabled:hover { background: transparent; }
+
+/* ---------- 行：0.0.3 新增属性（卡内、底部分区通用） ---------- */
+.bcm2-root .bcm2-row-zone {
+  grid-area: zone;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 0.0.5：时区列 = 地名 + 「当地 HH:mm」（文字自带「当地」，原 ::before 前缀已删）；与本机同区时组件不渲染此列 */
+.bcm2-root .bcm2-row-zone {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.bcm2-root .bcm2-row-zone-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-2);
+  text-overflow: ellipsis;
+}
+.bcm2-root .bcm2-row-zone-local { flex: none; color: var(--bcm2-text-3); font-variant-numeric: tabular-nums; }
+/* 已打卡今天：名称灰 + 删除线，整行略淡；圆点已有 pressed 外观 */
+.bcm2-root .bcm2-row[data-mark="done"] :is(.bcm2-work, .bcm2-abbr) {
+  color: var(--bcm2-text-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--bcm2-text-3) 70%, transparent);
+}
+.bcm2-root .bcm2-row[data-mark="done"] :is(.bcm2-row-rhythm, .bcm2-row-due, .bcm2-row-zone) { opacity: 0.6; }
+/* 例行 / 日常：名称前一个小类型点（例行青、日常灰），不另加文字 */
+.bcm2-root .bcm2-row:is([data-kind="routine"], [data-kind="daily"]) > .bcm2-row-name::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bcm2-routine);
+}
+.bcm2-root .bcm2-row[data-kind="daily"] > .bcm2-row-name::before { background: var(--bcm2-l1-temp, var(--bcm2-text-4)); }
+/* 「只跳过今天」：跳过图形（skip-forward，data-icon="skip-forward"），不是删除——悬停用中性灰，不用红 */
+.bcm2-root .bcm2-icon[data-role="skip"] {
+  --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 2.8 10 8l-6.5 5.2z'/%3E%3Cpath d='M12.6 3.2v9.6'/%3E%3C/svg%3E");
+}
+.bcm2-root .bcm2-icon[data-role="skip"]:hover { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+
+/* ---------- 例行 / 日常行（FixedRow）在整宽列网格里（底部分区、「今天已打卡」）：0.0.4 ----------
+   FixedRow 只有 圆点 / 名称 / 时间 / 当地时刻? / 负责人 / 跳过；没有节奏、状态、保存。
+   整宽网格原无 zone 区，带当地时刻的行会被挤乱。这里给它专用区域：名称占名称列，时间放节奏列，当地时刻横跨日期 + 状态两列，
+   负责人 / 操作列不动——有无当地时刻的行列位一致。卡内（.bcm2-today-card）不出现 FixedRow，不受影响。 */
+.bcm2-root .bcm2-row:is([data-kind="routine"], [data-kind="daily"]) {
+  grid-template-areas: "dot name due zone zone owners save act";
+}
+.bcm2-root .bcm2-row:is([data-kind="routine"], [data-kind="daily"]) > .bcm2-row-zone { align-self: center; }
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-row:is([data-kind="routine"], [data-kind="daily"]) {
+    grid-template-areas:
+      "dot name name name   act"
+      ".   due  zone owners save";
+  }
+  /* 「今天已打卡」里没有跳过钮：操作列仍占 44，负责人与底部分区同列 */
+  .bcm2-root .bcm2-row:is([data-kind="routine"], [data-kind="daily"]) > .bcm2-actions { min-width: var(--bcm2-hit-min); }
+}
+
+/* ---------- 拖放：over = 蓝描边 + 淡蓝底；deny = 灰虚线 + 灰底 + 禁止光标 ---------- */
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-group)[data-drop="over"] {
+  background: var(--bcm2-drop-over-fill);
+  box-shadow: var(--bcm2-shadow-card), inset 0 0 0 1.5px var(--bcm2-accent);
+}
+.bcm2-root .bcm2-today-group[data-drop="over"] { box-shadow: inset 0 0 0 1.5px var(--bcm2-accent); }
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-group)[data-drop="deny"] {
+  background: var(--bcm2-drop-deny-fill);
+  box-shadow: none;
+  outline: 1.5px dashed var(--bcm2-drop-deny-line);
+  outline-offset: -1.5px;
+  cursor: no-drop;
+}
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-group)[data-drop="deny"] :is(.bcm2-today-card-title, .bcm2-today-group-name) { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-today-card[data-drop="deny"] .bcm2-today-card-head > .bcm2-count { background: var(--bcm2-fill-2); color: var(--bcm2-text-3); }
+/* 旧的「不可放入」只在没有 B 的拒绝原因 span.bcm2-drop-hint 时显示，二者只出一个 */
+.bcm2-root .bcm2-today-card[data-drop="deny"]:not(:has(.bcm2-drop-hint)) .bcm2-today-card-title::after {
+  content: "不可放入";
+  margin-left: var(--bcm2-sp-2);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-regular);
+}
+
+/* 拒绝原因 span.bcm2-drop-hint（0.0.4；0.0.5 卡与组都改单行胶囊，B 已缩短文字、完整句在 title）：
+   DOM 上是 [data-drop=deny] 卡 / 组的直接子节点（在行之后、不在头里）；绝对定位到头部那一行、计数左侧，
+   垂直居中对齐头部；不压行内容、不撑布局；放不下时省略。 */
+.bcm2-root :is(.bcm2-today-card, .bcm2-today-group) { position: relative; }
+.bcm2-root .bcm2-drop-hint {
+  position: absolute;
+  z-index: 1;
+  box-sizing: border-box;
+  display: block;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-drop-hint-bg);
+  box-shadow: 0 0 0 0.5px var(--bcm2-drop-hint-line);
+  color: var(--bcm2-danger);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+/* 卡：头部行中线 = 上内边距 12 + 内容 24 的一半；计数右缘 = 卡内边距 12 + 头内边距 4，计数宽 ≥20，再隔 8 */
+.bcm2-root .bcm2-today-card > .bcm2-drop-hint {
+  top: 24px;
+  right: 44px;
+  max-width: calc(100% - 44px - 72px);
+}
+/* 组：头部行高 28（后续组另有上内边距 4）；计数右缘 = 组内边距 4，计数约 12 宽，再隔 8。 */
+.bcm2-root .bcm2-today-group > .bcm2-drop-hint {
+  top: calc(var(--bcm2-today-group-pt, 0px) + 14px);
+  right: 24px;
+  max-width: calc(100% - 24px - 104px);
+}
+
+/* ---------- 「全部（无完成时间预期）」区：四卡下方整宽，一张卡的外观 + 未完事项页的整宽列网格 ----------
+   复用 .bcm2-today-card-head / -body / .bcm2-today-group / .bcm2-row-wrap + .bcm2-today-row-tools（仅铅笔，无拖柄）。 */
+.bcm2-root .bcm2-today-undated {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--bcm2-sp-3) var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-today-undated .bcm2-today-card-title { color: var(--bcm2-text); }
+.bcm2-root .bcm2-today-undated .bcm2-today-card-head > .bcm2-count { background: var(--bcm2-fill-2); color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-today-undated .bcm2-today-empty { min-height: 48px; }
+/* 组头：色条对齐圆点列中线，名称对齐行名称列 */
+.bcm2-root .bcm2-today-undated .bcm2-today-group { padding: 0; }
+.bcm2-root .bcm2-today-undated .bcm2-today-group-head {
+  gap: calc(var(--bcm2-flow-gap) + (var(--bcm2-w-check) - var(--bcm2-w-bar)) / 2);
+  padding-left: calc((var(--bcm2-w-check) - var(--bcm2-w-bar)) / 2);
+}
+/* 整宽列网格本身有操作列（空），铅笔就叠在操作列上：不让位，右缘与操作列对齐；单行行中线 = 6 + 28/2 */
+.bcm2-root .bcm2-today-undated .bcm2-row-wrap { --bcm2-today-line1: 20px; }
+.bcm2-root .bcm2-today-undated .bcm2-row-wrap > .bcm2-row { padding-right: var(--bcm2-sp-2); }
+.bcm2-root .bcm2-today-undated .bcm2-row-wrap > .bcm2-today-row-tools { margin-right: 0; }
+
+/* ---------- 已完成区顶部「今天已打卡」（例行 / 日常）：复用 .bcm2-group 卡；组头前一个例行青点，与按日组区分 ----------
+   行内圆点 = 撤销打卡（已按下态）；「只跳过今天」在这里恒 disabled，按只读置灰。 */
+.bcm2-root .bcm2-today-done-fixed > .bcm2-group-head::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bcm2-routine);
+}
+.bcm2-root .bcm2-today-done-fixed > .bcm2-group-head > .bcm2-group-name { color: var(--bcm2-text); }
+.bcm2-root .bcm2-today-done-fixed .bcm2-row[data-mark="done"] > .bcm2-dot:not(:disabled) { cursor: pointer; }
+.bcm2-root .bcm2-today-done-fixed .bcm2-icon[data-role="skip"]:disabled:hover { background: transparent; }
+
+/* ---------- 底部「例行·日常」可收起分区 ---------- */
+.bcm2-root .bcm2-today-bottom {
+  min-width: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-today-bottom-head { margin: 0; font: inherit; }
+.bcm2-root .bcm2-today-bottom-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 0 var(--bcm2-sp-1);
+  border: 0;
+  border-radius: var(--bcm2-r-card);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-title) var(--bcm2-fs-group) / var(--bcm2-lh-tight) var(--bcm2-font);
+  text-align: left;
+  cursor: pointer;
+}
+/* 展开 / 收起箭头：收起时朝右，展开朝下 */
+.bcm2-root .bcm2-today-bottom-toggle::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 2px;
+  border-right: 1.5px solid var(--bcm2-text-3);
+  border-bottom: 1.5px solid var(--bcm2-text-3);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-today-bottom-toggle[aria-expanded="false"]::before { transform: rotate(-45deg); }
+.bcm2-root .bcm2-today-bottom-toggle > .bcm2-count {
+  margin-left: auto;
+  font-family: var(--bcm2-font);
+}
+.bcm2-root .bcm2-today-bottom-toggle:hover { background: transparent; color: var(--bcm2-text); }
+.bcm2-root .bcm2-today-bottom-toggle:hover::before { border-color: var(--bcm2-text); }
+.bcm2-root .bcm2-today-bottom-toggle:focus-visible {
+  outline: 2px solid var(--bcm2-focus);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 4px var(--bcm2-accent-soft);
+}
+.bcm2-root .bcm2-today-bottom[data-collapsed="false"] .bcm2-today-bottom-toggle { border-radius: var(--bcm2-r-card) var(--bcm2-r-card) 0 0; }
+.bcm2-root .bcm2-today-bottom-body:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: var(--bcm2-sp-2);
+  border-top: 0.5px solid var(--bcm2-sep);
+}
+/* 底部行同样每行包在 .bcm2-row-wrap 里；分隔线沿用 flow.css 的 .bcm2-row-wrap + .bcm2-row-wrap */
+.bcm2-root .bcm2-today-bottom-body:empty { min-height: 0; padding: 0; border-top: 0; }
+
+/* ---------- 已完成：按完成日（复用 DoneDayList 的组卡） ---------- */
+.bcm2-root .bcm2-today-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-today-done > .bcm2-group[data-day] > .bcm2-group-head > .bcm2-group-name { color: var(--bcm2-text-2); }
+
+/* ---------- 只读：写入按钮由组件 disabled + title；这里只统一置灰外观，筛选与收起不受影响 ---------- */
+.bcm2-root .bcm2-today :is(.bcm2-btn, .bcm2-icon, .bcm2-dot, .bcm2-menu-item):disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bcm2-root .bcm2-today .bcm2-btn[data-role="new-item"]:disabled {
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-3);
+  opacity: 1;
+}
+
+/* ---------- 中档 640–1024：两列卡 ---------- */
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-today-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 窄档 <640：单列卡；筛选两行（谁 + 新建 / 一级胶囊横滚）；点击区 44 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-today { gap: var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-today-toolbar { flex-wrap: wrap; }
+  .bcm2-root .bcm2-today-filters { flex: 1 1 100%; flex-wrap: wrap; }
+  .bcm2-root .bcm2-today-filters > .bcm2-seg { flex: 1 1 auto; }
+  .bcm2-root .bcm2-today-filters > .bcm2-seg > .bcm2-seg-btn { flex: 1 1 0; justify-content: center; }
+  .bcm2-root .bcm2-today-filters > .bcm2-chips[data-role="primary"] { flex: 1 1 100%; max-width: 100%; }
+  .bcm2-root .bcm2-today-toolbar > .bcm2-btn[data-role="new-item"] { order: -1; margin-left: 0; }
+  .bcm2-root .bcm2-today-cards { grid-template-columns: minmax(0, 1fr); }
+  .bcm2-root .bcm2-today-card { min-height: 0; }
+  .bcm2-root .bcm2-today-empty { min-height: 44px; }
+  .bcm2-root .bcm2-today-card .bcm2-row { min-height: var(--bcm2-hit-min); }
+  /* 圆点点击区 44，但只占 18 的版面高：上下负外边距抵消，第一行仍按 18/20 高排，中线不变 */
+  .bcm2-root .bcm2-today-card .bcm2-row > .bcm2-dot { margin-top: -12px; margin-bottom: -14px; }
+  /* 行尾工具：每个点击区 44×44，常显（不依赖悬停），中心仍对齐第一行 */
+  .bcm2-root .bcm2-today-card .bcm2-row-wrap { --bcm2-today-tool: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-today-row-tools > .bcm2-icon { width: var(--bcm2-hit-min); height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-today-group-head { min-height: 32px; }
+  .bcm2-root .bcm2-today-bottom-toggle { min-height: var(--bcm2-hit-min); }
+  /* 「全部」区：列网格变两行（同未完事项页窄档），第一行行高 44（圆点点击区），中线 6 + 22；铅笔 44 改为让位 */
+  .bcm2-root .bcm2-today-undated .bcm2-row-wrap { --bcm2-today-line1: 28px; }
+  .bcm2-root .bcm2-today-undated .bcm2-row-wrap > .bcm2-row { padding-right: calc(4px + var(--bcm2-today-tools-w) + var(--bcm2-sp-2)); }
+  .bcm2-root .bcm2-today-undated .bcm2-row-wrap > .bcm2-today-row-tools { margin-right: calc(4px - var(--bcm2-sp-2)); }
+  .bcm2-root .bcm2-today-undated .bcm2-today-group-head {
+    gap: calc(var(--bcm2-flow-gap) + (var(--bcm2-hit-min) - var(--bcm2-w-bar)) / 2);
+    padding-left: calc((var(--bcm2-hit-min) - var(--bcm2-w-bar)) / 2);
+  }
+  /* 拒绝原因：窄档组头 32 高（中线 16） */
+  .bcm2-root .bcm2-today-group > .bcm2-drop-hint { top: calc(var(--bcm2-today-group-pt, 0px) + 16px); }
+}

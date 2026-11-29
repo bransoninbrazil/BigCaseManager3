@@ -1,0 +1,28 @@
+// 临时生成器；运行完挪到 generate.ts.disabled，正式测试只用固定 golden，不加载旧业务代码。
+import { it } from "vitest";
+import fs from "node:fs";
+import { bcFiles, NOW_ISO, MINE } from "../../fixtures/bc";
+import { memoryFiles } from "/tmp/v504/src/case/files.ts";
+import { load320 } from "/tmp/v504/src/case/v320/data.ts";
+import { chainRows500, excelCounts500 } from "/tmp/v504/src/case/v320/data-500.ts";
+import { loadPickOptions331 } from "/tmp/v504/src/case/v320/people-331.ts";
+it("generate golden", async () => {
+ const files = memoryFiles(bcFiles());
+ const load = await load320(files, {device:{id:"dev-test",name:"MacBook Pro"}, now:new Date(NOW_ISO), createId:()=>"fixture-id"});
+ const pick = await loadPickOptions331(files);
+ const specs = [
+ { primary:null, priority:false, who:"all", status:"open" },
+ { primary:null, priority:false, who:"mine", status:"open" },
+ { primary:null, priority:false, who:"others", status:"open" },
+ { primary:"个人", priority:false, who:"all", status:"open" },
+ { primary:null, priority:true, who:"all", status:"open" },
+ ];
+ const golden=specs.map(spec=>{
+   const opts={...spec,mine:new Set(MINE),today:"2026-01-05",pick};
+   const rows=chainRows500(load,opts as never);
+   return {spec:{view:"flow",...spec}, ids:rows.map(x=>x.recordId), count:excelCounts500(load,{...opts,chain:true,statusTier:"open"} as never).open,
+    groups: rows.map(x=>{const p=load.cases.find(c=>c.id===x.caseId);return {recordId:x.recordId,primary:p?.primary??x.primary,secondary:p?.secondary??x.secondary,caseId:x.caseId};})};
+ });
+ fs.writeFileSync("tests/compat/v504/golden.json",JSON.stringify(golden,null,2)+"\n");
+ console.log(JSON.stringify({golden,items:load.items.length,cases:load.cases.length,notices:load.notices}));
+});

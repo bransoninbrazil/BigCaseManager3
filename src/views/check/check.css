@@ -1,0 +1,178 @@
+/* =====================================================================
+   BigCaseManager2 · check.css（0.0.8）—— 设置页「数据检查」
+   DOM：dom-008.md §3 + CheckView.tsx
+     section.bcm2-settings-panel[data-tab=check]
+       > div.bcm2-check[data-view=check]
+           > div.bcm2-check-actions > button.bcm2-btn[data-role=inspect|repair|upgrade]
+           > p.bcm2-check-hint / p.bcm2-placeholder
+           > section.bcm2-check-report[data-migration]
+               p.bcm2-check-summary / p.bcm2-check-migration
+               ul.bcm2-check-issues > li.bcm2-check-issue  或  p.bcm2-check-ok
+               ul.bcm2-check-unknown > li.bcm2-check-name > span.bcm2-check-count
+           > p.bcm2-check-msg[data-kind=ok|error]
+           > div.bcm2-confirm[data-kind=repair|upgrade]   （视图内二次确认，不挂 layer）
+   画法：设置页一张白卡报告，操作钮在上；修复/升级确认用强调色，不是删除那种危险红。
+   ===================================================================== */
+
+.bcm2-root .bcm2-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+  min-width: 0;
+}
+
+.bcm2-root .bcm2-check-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+}
+
+/* 「检查数据」是本页主操作：蓝底白字胶囊 */
+.bcm2-root .bcm2-check-actions > .bcm2-btn[data-role="inspect"] {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-check-actions > .bcm2-btn[data-role="inspect"]:hover:not(:disabled) {
+  background: var(--bcm2-accent-hover);
+}
+
+.bcm2-root .bcm2-check-hint,
+.bcm2-root .bcm2-check > .bcm2-placeholder {
+  margin: 0;
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-check > .bcm2-placeholder { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-check-hint {
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-pending-soft);
+  color: var(--bcm2-pending-ink);
+}
+
+/* 报告卡：iOS 分组列表同一套白卡 */
+.bcm2-root .bcm2-check-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+  padding: var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-check-summary {
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-body);
+  font-weight: var(--bcm2-fw-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bcm2-lh-tight);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-check-migration {
+  margin: 0;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+}
+.bcm2-root .bcm2-check-migration[data-migration="complete"] { color: var(--bcm2-green); }
+.bcm2-root .bcm2-check-migration[data-migration="pending"] { color: var(--bcm2-orange); }
+.bcm2-root .bcm2-check-migration[data-migration="damaged"],
+.bcm2-root .bcm2-check-migration[data-migration="newer"] { color: var(--bcm2-red); }
+
+.bcm2-root .bcm2-check-issues,
+.bcm2-root .bcm2-check-unknown {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-surface-2);
+}
+.bcm2-root .bcm2-check-issue,
+.bcm2-root .bcm2-check-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: var(--bcm2-sp-2) 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-check-issue + .bcm2-check-issue,
+.bcm2-root .bcm2-check-name + .bcm2-check-name {
+  box-shadow: inset 0 0.5px 0 var(--bcm2-line);
+}
+.bcm2-root .bcm2-check-count {
+  margin-left: auto;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-check-ok {
+  margin: 0;
+  color: var(--bcm2-green);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+
+.bcm2-root .bcm2-check-msg {
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-check-msg[data-kind="ok"] {
+  background: var(--bcm2-green-soft);
+  color: var(--bcm2-green);
+}
+.bcm2-root .bcm2-check-msg[data-kind="error"] {
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+
+/* 视图内二次确认：跟通用确认框同一套，宽度跟报告卡对齐 */
+.bcm2-root .bcm2-check > .bcm2-confirm {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+/* ---------- 窄档 <640：点击区 ≥44，按钮可折行，确认框标题/说明/按钮分层 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-check { gap: var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-check-actions > .bcm2-btn {
+    flex: 1 1 calc(50% - var(--bcm2-sp-2));
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-check-actions > .bcm2-btn[data-role="inspect"] { flex: 1 1 100%; }
+  .bcm2-root .bcm2-check-report { padding: var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-check-issue,
+  .bcm2-root .bcm2-check-name { min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-check > .bcm2-confirm {
+    align-items: stretch;
+  }
+  .bcm2-root .bcm2-check > .bcm2-confirm > p {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    order: 0;
+  }
+  .bcm2-root .bcm2-check > .bcm2-confirm > button {
+    flex: 1 1 0;
+    order: 1;
+  }
+}

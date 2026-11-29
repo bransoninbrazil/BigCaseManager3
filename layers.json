@@ -1,0 +1,65 @@
+{
+  "_说明": "模块 → 层。依赖只能从上往下（数字大 → 数字小，同层允许，但不许成环）。src/app=L4，src/views=L3，src/ui=L0。",
+  "dirs": {
+    "src/app": 4,
+    "src/views": 3,
+    "src/ui": 0
+  },
+  "modules": {
+    "store": 2,
+    "projection": 2,
+    "item-ops": 2,
+    "catalog-store": 2,
+    "people": 2,
+    "schema": 2,
+    "write-guard": 2,
+    "sandbox": 2,
+    "repo": 1,
+    "safe-write": 1,
+    "journal-lite": 1,
+    "timezone": 1,
+    "xlsx-io": 1,
+    "recurrence": 2,
+    "day-marks": 2,
+    "orders": 2,
+    "migrate-chain": 2,
+    "vault-watch": 1,
+    "scheduler": 1,
+    "device-lease": 1
+  },
+  "uiAllowedModules": [
+    "store",
+    "timezone"
+  ],
+  "appAllowedModules": [
+    "store",
+    "timezone",
+    "safe-write"
+  ],
+  "l0AllowedModules": [
+    "timezone"
+  ],
+  "singleDefinition": {
+    "dataRoot": {
+      "pattern": "99-System/bigcase",
+      "owner": [
+        "src/modules/repo/impl/files.ts",
+        "src/modules/repo/constants.ts"
+      ]
+    },
+    "storageOffset": {
+      "pattern": "\\+08:00",
+      "owner": [
+        "src/modules/timezone/"
+      ]
+    },
+    "primaries": {
+      "pattern": "[\"'`](行程|课程|贡鸣)[\"'`]",
+      "owner": [
+        "src/modules/catalog-store/impl/",
+        "src/modules/catalog-store/constants.ts"
+      ]
+    }
+  },
+  "_说明_singleDefinition": "owner 可为数组；模块根下的叶子 constants.ts（无 import）可作定义处。"
+}

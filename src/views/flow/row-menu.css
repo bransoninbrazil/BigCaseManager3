@@ -1,0 +1,390 @@
+/* =====================================================================
+   BigCaseManager2 · row-menu.css（0.0.2）—— 行菜单 / 延期 / 下一环节日期 / 环节悬窗
+   DOM @2fa9e37：都插在 div.bcm2-row-wrap 内、article.bcm2-row 之后，只在打开时渲染（不写 display:none）。
+     RowMenu.tsx     div.bcm2-menu[role=menu][data-state=open]
+                       > button.bcm2-menu-item[data-role=move-up|move-down|urgent|defer|archive|complete]
+                       > hr.bcm2-menu-sep > button.bcm2-menu-item[data-role=cancel][data-danger=true]
+     DeferForm.tsx   div.bcm2-defer[role=dialog]   > div.bcm2-field[data-field=due] + footer > button.bcm2-btn[cancel|ok]
+     NextDueForm.tsx div.bcm2-nextdue[role=dialog] 同构，共用样式
+     StageHover.tsx  div.bcm2-chain[role=dialog][data-side=bottom] > header.bcm2-chain-head + ol.bcm2-chain-list
+   宽档（≥640）：菜单靠右浮在「⋯」下方；悬窗浮在名称列下方。窄档（<640）：都在行下整宽展开，点击区 44。
+   ===================================================================== */
+
+/* ---------- 行菜单 ---------- */
+.bcm2-root .bcm2-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 0;
+  z-index: var(--bcm2-z-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: var(--bcm2-w-menu);
+  width: max-content;
+  max-width: min(260px, calc(100cqw - 2 * var(--bcm2-sp-4)));
+  padding: 5px;
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+
+/* 全部项同高、左对齐（含「延期」）。前缀 .bcm2-root 压过 Obsidian 的按钮居中 */
+.bcm2-root .bcm2-menu > .bcm2-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--bcm2-h-menu);
+  min-height: var(--bcm2-h-menu);
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3) 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-menu > .bcm2-menu-item:hover:not(:disabled) {
+  background: var(--bcm2-fill-2);
+}
+/* 0.0.8：键盘打开菜单后焦点项要有清楚的焦点环，不能只跟悬停同一块底 */
+.bcm2-root .bcm2-menu > .bcm2-menu-item:focus-visible:not(:disabled) {
+  background: var(--bcm2-accent-soft);
+  outline: 2px solid var(--bcm2-focus);
+  outline-offset: -2px;
+}
+.bcm2-root .bcm2-menu > .bcm2-menu-item:disabled { opacity: var(--bcm2-disabled-opacity); cursor: not-allowed; }
+.bcm2-root .bcm2-menu > .bcm2-menu-item:disabled:hover { background: transparent; }
+/* 「延期」会展开下一层表单：右侧 ›，文字仍与其它项同一左边线 */
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-role="defer"]::after {
+  content: "›";
+  margin-left: auto;
+  padding-left: var(--bcm2-sp-4);
+  color: var(--bcm2-text-3);
+  font-size: 15px;
+}
+/* 上移 / 下移是一组：与下方操作之间留一道细缝 */
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-role="move-down"] { margin-bottom: 4px; }
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-role="move-down"] + .bcm2-menu-item { position: relative; }
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-role="move-down"] + .bcm2-menu-item::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 6px;
+  right: 6px;
+  height: 0.5px;
+  background: var(--bcm2-line);
+}
+/* 危险项「取消」：红字，悬停淡红底 */
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-danger="true"] { color: var(--bcm2-red); }
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-danger="true"]:hover { background: var(--bcm2-red-soft); }
+.bcm2-root .bcm2-menu > .bcm2-menu-item[data-danger="true"]:focus-visible {
+  background: var(--bcm2-red-soft);
+  outline: 2px solid var(--bcm2-focus);
+  outline-offset: -2px;
+}
+
+.bcm2-root .bcm2-menu > .bcm2-menu-sep {
+  flex: none;
+  height: 0.5px;
+  margin: 4px 6px;
+  border: 0;
+  background: var(--bcm2-line);
+}
+
+/* ---------- 延期 / 下一环节日期：行下卡片，与名称列对齐 ---------- */
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) {
+  --bcm2-form-ctrl-h: var(--bcm2-h-field-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  box-sizing: border-box;
+  margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-2) calc(var(--bcm2-w-check) + var(--bcm2-flow-gap, 12px));
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > .bcm2-field {
+  display: flex;
+  flex: 1 1 260px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-1) 6px;
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > .bcm2-field > :is(.bcm2-label, .bcm2-field-error) { flex: 1 1 100%; }
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > .bcm2-field > input[type="date"] { flex: 1 1 140px; width: auto; font-variant-numeric: tabular-nums; }
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > .bcm2-field > input[type="time"] { flex: 0 1 112px; width: auto; font-variant-numeric: tabular-nums; }
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bcm2-sp-2);
+  margin-left: auto;
+}
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer > .bcm2-btn[data-role="ok"] {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer > .bcm2-btn[data-role="ok"]:hover { background: var(--bcm2-accent-hover); }
+.bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer > .bcm2-btn[data-role="ok"]:disabled {
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-4);
+}
+/* 下一环节日期：左侧 3px 蓝条，提示「这是完成后的接续」 */
+.bcm2-root .bcm2-nextdue { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-accent); }
+
+/* ---------- 环节悬窗 .bcm2-chain：popover 14 圆角、毛玻璃 20、0 4px 24px 8% ---------- */
+.bcm2-root .bcm2-chain {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: calc(var(--bcm2-w-check) + var(--bcm2-flow-gap, 12px));
+  z-index: var(--bcm2-z-pop);
+  box-sizing: border-box;
+  width: var(--bcm2-w-chain);
+  max-width: calc(100% - var(--bcm2-w-check) - var(--bcm2-flow-gap, 12px));
+  max-height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-3) var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+/* 实盒透明桥：鼠标从简称滑进悬窗不断开（不用 pointer-events） */
+.bcm2-root .bcm2-chain[data-side="bottom"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+  background: transparent;
+}
+
+.bcm2-root .bcm2-chain-head {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  margin: 0 0 var(--bcm2-sp-1);
+  padding: 0 var(--bcm2-sp-1) var(--bcm2-sp-2);
+  border-bottom: 0.5px solid var(--bcm2-line);
+}
+.bcm2-root .bcm2-chain-head > .bcm2-bar { height: 16px; }
+.bcm2-root .bcm2-chain-head > .bcm2-abbr {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-body);
+  font-weight: var(--bcm2-fw-title);
+  text-overflow: ellipsis;
+}
+.bcm2-root .bcm2-chain-head > .bcm2-abbr::after { content: none; }
+.bcm2-root .bcm2-chain-head > .bcm2-count { flex: none; margin-left: auto; }
+
+.bcm2-root .bcm2-chain-list { list-style: none; margin: 0; padding: 0; }
+.bcm2-root .bcm2-chain-node {
+  position: relative;
+  display: grid;
+  /* 0.0.3：日期列放宽到能装下 2026-01-05（12px 等宽数字约 66px） */
+  grid-template-columns: 14px 70px minmax(0, 1fr) auto;
+  column-gap: var(--bcm2-sp-2);
+  align-items: start;
+  margin: 0;
+  padding: 6px var(--bcm2-sp-1);
+  border-radius: 8px;
+}
+/* 时间轴竖线：穿过圆点中心 */
+.bcm2-root .bcm2-chain-node::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--bcm2-sp-1) + 6px);
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--bcm2-line-strong);
+}
+.bcm2-root .bcm2-chain-node:first-child::before { top: 13px; }
+.bcm2-root .bcm2-chain-node:last-child::before { bottom: calc(100% - 13px); }
+.bcm2-root .bcm2-chain-node:only-child::before { content: none; }
+.bcm2-root .bcm2-chain-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin: 4px 0 0 2px;
+  border: 1.5px solid var(--bcm2-text-4);
+  border-radius: 50%;
+  background: var(--bcm2-surface);
+  font-style: normal;
+}
+.bcm2-root .bcm2-chain-node:is([data-status="完成"], [data-status="已完成"]) > .bcm2-chain-dot { border-color: var(--bcm2-green); background: var(--bcm2-green); }
+.bcm2-root .bcm2-chain-node[data-status="进行中"] > .bcm2-chain-dot { border-color: var(--bcm2-accent); }
+.bcm2-root .bcm2-chain-node[data-status="延期"] > .bcm2-chain-dot { border-color: var(--bcm2-orange); }
+.bcm2-root .bcm2-chain-node:is([data-status="取消"], [data-status="已取消"]) > .bcm2-chain-dot { border-color: var(--bcm2-text-4); background: var(--bcm2-fill-2); }
+.bcm2-root .bcm2-chain-node[data-current="true"] { background: var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-chain-node[data-current="true"] > .bcm2-chain-dot { border-color: var(--bcm2-accent); box-shadow: 0 0 0 3px var(--bcm2-accent-soft); }
+
+.bcm2-root .bcm2-chain-date {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bcm2-root .bcm2-chain-text { display: flex; flex-direction: column; min-width: 0; line-height: 18px; }
+.bcm2-root .bcm2-chain-rhythm { color: var(--bcm2-text); }
+.bcm2-root .bcm2-chain-rhythm:empty { display: contents; }
+.bcm2-root .bcm2-chain-text > .bcm2-work {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-chain-rhythm:empty + .bcm2-work { color: var(--bcm2-text); font-size: var(--bcm2-fs-item); }
+.bcm2-root .bcm2-chain-node > .bcm2-pill {
+  height: 18px;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+
+/* ---------- 0.0.6：例行/日常 ⋯ 上移/下移菜单 ----------
+   空文字按钮是 button.bcm2-icon[data-role=more]（图标在 components.css）。
+   菜单相对 .bcm2-move-menu 定位；项上的箭头是装饰，可访问名称来自按钮文字「上移/下移」。 */
+.bcm2-root .bcm2-move-menu {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  z-index: var(--bcm2-z-pop);
+}
+.bcm2-root .bcm2-move-menu > .bcm2-menu {
+  top: calc(100% + 2px);
+  right: 0;
+  left: auto;
+}
+.bcm2-root .bcm2-move-menu > .bcm2-menu > .bcm2-menu-item[data-role="move-up"]::before,
+.bcm2-root .bcm2-move-menu > .bcm2-menu > .bcm2-menu-item[data-role="move-down"]::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  background: currentColor;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+.bcm2-root .bcm2-move-menu > .bcm2-menu > .bcm2-menu-item[data-role="move-up"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10l4-4 4 4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10l4-4 4 4'/%3E%3C/svg%3E");
+}
+.bcm2-root .bcm2-move-menu > .bcm2-menu > .bcm2-menu-item[data-role="move-down"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+/* ---------- 窄档 <640：全部在行下整宽展开，不浮层、不依赖悬停；项高 44 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-menu,
+  .bcm2-root .bcm2-chain {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-2);
+    background: var(--bcm2-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bcm2-root .bcm2-chain { max-height: none; }
+  .bcm2-root .bcm2-chain[data-side="bottom"]::before { content: none; }
+  .bcm2-root .bcm2-menu > .bcm2-menu-item {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    font-size: var(--bcm2-fs-body);
+  }
+  /* 事项行菜单插在 .bcm2-row-wrap 内、article 之后：整宽在行下展开，限高可滚 */
+  .bcm2-root .bcm2-row-wrap:has(> .bcm2-menu) {
+    display: flex;
+    flex-direction: column;
+  }
+  .bcm2-root .bcm2-row-wrap > .bcm2-menu,
+  .bcm2-root .bcm2-actions > .bcm2-menu {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    position: static;
+    margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-2);
+    max-height: min(50dvh, calc(100dvh - 18rem));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* 打开菜单时给滚动容器留底边，避免「取消」贴死视口被裁约 7px */
+  .bcm2-root .bcm2-view:has(.bcm2-menu),
+  .bcm2-root .bcm2-groups:has(.bcm2-menu) {
+    padding-bottom: var(--bcm2-sp-4);
+  }
+
+  /* 展开后 ⋯ 不换行：外壳 contents，按钮留在动作行，菜单整宽折到下一行（不浮层） */
+  .bcm2-root .bcm2-move-menu:has(> .bcm2-menu) { display: contents; }
+  .bcm2-root .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-icon { flex: none; }
+  .bcm2-root .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-menu {
+    flex: 1 1 100%;
+    width: 100%;
+    position: static;
+    margin-top: var(--bcm2-sp-1);
+  }
+  .bcm2-root :is(.bcm2-defer, .bcm2-nextdue) {
+    --bcm2-form-ctrl-h: var(--bcm2-hit-min);
+    margin-left: 0;
+  }
+  .bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer { flex: 1 1 100%; }
+  .bcm2-root :is(.bcm2-defer, .bcm2-nextdue) > footer > .bcm2-btn { flex: 1 1 0; }
+  .bcm2-root .bcm2-chain-node {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "dot text pill"
+      "dot date date";
+    row-gap: 2px;
+    min-height: var(--bcm2-hit-min);
+    align-content: center;
+  }
+  .bcm2-root .bcm2-chain-dot { grid-area: dot; }
+  .bcm2-root .bcm2-chain-text { grid-area: text; }
+  .bcm2-root .bcm2-chain-date { grid-area: date; }
+  .bcm2-root .bcm2-chain-node > .bcm2-pill { grid-area: pill; }
+}

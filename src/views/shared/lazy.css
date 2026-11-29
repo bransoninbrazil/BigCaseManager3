@@ -1,0 +1,71 @@
+/* =====================================================================
+   BigCaseManager2 · lazy.css（0.0.8）—— 按需块视图的加载中 / 失败
+   DOM：dom-008.md §5b + LazyView.tsx @7b29a21
+     加载中：p.bcm2-lazy[data-state=loading][role=status]  （文案由调用方给，Excel 为「正在加载 Excel 表格…」）
+     失败：  div.bcm2-lazy[data-state=error]
+               > p.bcm2-lazy-msg[data-kind=error][role=alert]
+               + button.bcm2-btn[data-role=retry]「重试」
+               + button.bcm2-btn[data-role=to-list]「回到列表」
+   加载通常一闪而过：一行灰字 + 轻量转圈，不占整屏。失败提示跟壳层 p.bcm2-notice[data-kind=error] 同一套红软底。
+   ===================================================================== */
+
+/* ---------- 加载中：短行，不撑满视图 ---------- */
+.bcm2-root p.bcm2-lazy[data-state="loading"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  margin: var(--bcm2-sp-4) 0 0;
+  padding: 0;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+.bcm2-root p.bcm2-lazy[data-state="loading"]::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--bcm2-line-strong);
+  border-top-color: var(--bcm2-text-3);
+  border-radius: 50%;
+  animation: bcm2-spin var(--bcm2-dur-spin) linear var(--bcm2-spin-count);
+}
+
+/* ---------- 失败：错误提示 + 两个按钮（重试是主操作） ---------- */
+.bcm2-root .bcm2-lazy[data-state="error"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  box-sizing: border-box;
+  max-width: 36em;
+  margin: var(--bcm2-sp-4) 0 0;
+  min-width: 0;
+}
+.bcm2-root .bcm2-lazy-msg[data-kind="error"] {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: break-word;
+}
+.bcm2-root .bcm2-lazy[data-state="error"] > .bcm2-btn[data-role="retry"] {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-lazy[data-state="error"] > .bcm2-btn[data-role="retry"]:hover:not(:disabled) {
+  background: var(--bcm2-accent-hover);
+}
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-lazy[data-state="error"] > .bcm2-btn {
+    flex: 1 1 0;
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+}

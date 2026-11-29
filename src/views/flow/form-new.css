@@ -1,0 +1,218 @@
+/* =====================================================================
+   BigCaseManager2 · form-new.css（0.0.1）—— 表单共用画法 + 新建窗口 section.bcm2-form[data-mode="new"]
+   DOM：dom-001.md §7（按 8ea154b 实际结构）。行内编辑在 inline-edit.css 只改外框与密度。
+   字段 = flex 换行：标签 / 错误 / 展开的 span.bcm2-new 各占整行；
+          select + button.bcm2-new-trigger 同一行；date + time 同一行、窄时换行。
+   12 栏网格：宽 >1024 横向长条；中档两栏；窄档单栏。负责人（OwnersField，裸 input）事项与大事项共用通用输入框画法。
+   ===================================================================== */
+
+/* ---------- 外框（新建） ---------- */
+.bcm2-root .bcm2-form {
+  --bcm2-form-ctrl-h: var(--bcm2-h-field);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  align-items: start;
+  min-width: 0;
+}
+.bcm2-root .bcm2-form[data-mode="new"] {
+  margin: 0 0 var(--bcm2-sp-4);
+  padding: var(--bcm2-sp-4) var(--bcm2-sp-5);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-sheet);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-form-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--bcm2-sp-2);
+}
+.bcm2-root .bcm2-form-head > h4 {
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-group);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+}
+
+/* ---------- 字段 ---------- */
+.bcm2-root .bcm2-form > .bcm2-field {
+  grid-column: span 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-1) 6px;
+  min-width: 0;
+}
+.bcm2-root .bcm2-field > :is(.bcm2-label, .bcm2-field-error, .bcm2-new) { flex: 1 1 100%; }
+.bcm2-root .bcm2-label {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  line-height: var(--bcm2-lh-tight);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-field :is(input:where(:not([type="checkbox"], [type="radio"])), select, textarea) {
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--bcm2-form-ctrl-h);
+  margin: 0;
+  padding: 0 10px;
+  border: 0.5px solid var(--bcm2-field-border);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-field-bg);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+  transition: border-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-field textarea { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; line-height: var(--bcm2-lh-body); }
+.bcm2-root .bcm2-field :is(input, select, textarea)::placeholder { color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-field :is(input, select, textarea):focus,
+.bcm2-root .bcm2-field :is(input, select, textarea):focus-visible {
+  border-color: var(--bcm2-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--bcm2-accent-soft);
+}
+.bcm2-root .bcm2-field[data-invalid="true"] > :is(input, select, textarea) {
+  border-color: var(--bcm2-red);
+  box-shadow: 0 0 0 3px var(--bcm2-red-soft);
+}
+.bcm2-root .bcm2-field[data-invalid="true"] > .bcm2-label { color: var(--bcm2-red); }
+.bcm2-root .bcm2-field-error {
+  margin: 0;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-tight);
+  overflow-wrap: anywhere;
+}
+/* 表单级错误（section 直接子元素） */
+.bcm2-root .bcm2-form > .bcm2-field-error {
+  grid-column: 1 / -1;
+  padding: 6px var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-red-soft);
+}
+
+/* ---------- select + 「＋新建…」：select 占满剩余，trigger 同高小胶囊 ---------- */
+.bcm2-root .bcm2-field > select:has(+ .bcm2-new-trigger) { flex: 1 1 0; width: auto; }
+.bcm2-root .bcm2-new-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--bcm2-form-ctrl-h);
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-accent-soft);
+  box-shadow: none;
+  color: var(--bcm2-accent);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-new-trigger:hover { background: var(--bcm2-accent-soft-2); }
+.bcm2-root .bcm2-new-trigger:disabled { background: var(--bcm2-fill); color: var(--bcm2-text-4); cursor: not-allowed; }
+
+/* 展开后：select 下方整行「输入框 + 确定 + 取消」 */
+.bcm2-root .bcm2-new {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  min-width: 0;
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-field .bcm2-new > input { flex: 1 1 auto; width: auto; }
+.bcm2-root .bcm2-new > button { flex: none; height: var(--bcm2-form-ctrl-h); padding: 0 10px; }
+
+/* ---------- 截止：date + time 并排、等宽数字，窄时 time 换到下一行 ---------- */
+.bcm2-root .bcm2-field > input:is([type="date"], [type="time"]) {
+  width: auto;
+  font-variant-numeric: tabular-nums;
+  padding-right: 6px;
+}
+.bcm2-root .bcm2-field > input[type="date"] { flex: 1 1 var(--bcm2-w-date); }
+.bcm2-root .bcm2-field > input[type="time"] { flex: 0 1 var(--bcm2-w-time); }
+.bcm2-root .bcm2-field > input:is([type="date"], [type="time"])::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+.bcm2-root .bcm2-field > input:is([type="date"], [type="time"])::-webkit-datetime-edit { font-variant-numeric: tabular-nums; }
+
+/* ---------- 底栏 + 放弃确认（表单最后一个子元素，在底栏之后） ---------- */
+.bcm2-root .bcm2-form-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--bcm2-sp-2);
+  margin-top: var(--bcm2-sp-1);
+  padding-top: var(--bcm2-sp-3);
+  border-top: 0.5px solid var(--bcm2-line);
+}
+.bcm2-root .bcm2-form-foot > button { height: var(--bcm2-form-ctrl-h); padding: 0 var(--bcm2-sp-4); }
+/* 编辑页脚删除：靠左、危险色，与取消/保存同高；取消/保存仍靠右（审合已去掉行内 marginRight） */
+.bcm2-root .bcm2-form-foot > .bcm2-delete {
+  margin-right: auto;
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+.bcm2-root .bcm2-form-foot > .bcm2-delete:hover {
+  background: color-mix(in srgb, var(--bcm2-red) 22%, transparent);
+}
+.bcm2-root .bcm2-form > .bcm2-confirm[data-kind="discard"] {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+}
+.bcm2-root .bcm2-confirm[data-kind="discard"] { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-orange); }
+.bcm2-root .bcm2-confirm[data-kind="discard"] > p { flex: 1 1 auto; }
+.bcm2-root .bcm2-confirm[data-kind="discard"] > button[data-role="cancel"] { background: var(--bcm2-accent); color: var(--bcm2-accent-ink); }
+.bcm2-root .bcm2-confirm[data-kind="discard"] > button[data-role="cancel"]:hover { background: var(--bcm2-accent-hover); }
+
+/* ---------- 宽档 >1024：事项 12 栏 = 一级2 二级3 大事项4 简称3 / 事项6 目标3 节奏3 / 截止4 状态2 负责人3 协助3 / 备注12 ---------- */
+@container bcm2 (min-width: 1025px) {
+  .bcm2-root .bcm2-form[data-kind="item"] > .bcm2-field:is([data-field="primary"], [data-field="status"]) { grid-column: span 2; }
+  .bcm2-root .bcm2-form[data-kind="item"] > .bcm2-field:is([data-field="secondary"], [data-field="abbr"], [data-field="target"], [data-field="rhythm"], [data-field="owners"], [data-field="helpers"]) { grid-column: span 3; }
+  .bcm2-root .bcm2-form[data-kind="item"] > .bcm2-field:is([data-field="case"], [data-field="due"]) { grid-column: span 4; }
+  .bcm2-root .bcm2-form[data-kind="item"] > .bcm2-field[data-field="work"] { grid-column: span 6; }
+  /* 大事项：名称6 一级3 二级3 / 负责人6（另起一行，与名称同宽，不拉满整行） */
+  .bcm2-root .bcm2-form[data-kind="case"] > .bcm2-field[data-field="name"] { grid-column: span 6; }
+  .bcm2-root .bcm2-form[data-kind="case"] > .bcm2-field:is([data-field="primary"], [data-field="secondary"]) { grid-column: span 3; }
+  .bcm2-root .bcm2-form[data-kind="case"] > .bcm2-field[data-field="owners"] { grid-column: 1 / span 6; }
+}
+/* ---------- 中档 640–1024：两栏，大事项 / 事项 / 备注 / 名称整行 ---------- */
+@container bcm2 (min-width: 640px) and (max-width: 1024px) {
+  .bcm2-root .bcm2-form > .bcm2-field { grid-column: span 6; }
+  .bcm2-root .bcm2-form > .bcm2-field:is([data-field="case"], [data-field="work"], [data-field="note"], [data-field="name"]) { grid-column: span 12; }
+}
+/* ---------- 窄档 <640：单栏 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-form[data-mode="new"] { padding: var(--bcm2-sp-4); border-radius: var(--bcm2-r-card); }
+  .bcm2-root .bcm2-form-foot > button {
+    flex: 1 1 0;
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-form-foot > .bcm2-delete { flex: 0 0 auto; }
+  .bcm2-root .bcm2-form > .bcm2-confirm[data-kind="discard"] { justify-self: stretch; width: auto; }
+  .bcm2-root .bcm2-new-trigger,
+  .bcm2-root .bcm2-new > button {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-field :is(input:where(:not([type="checkbox"], [type="radio"])), select) {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+  }
+}

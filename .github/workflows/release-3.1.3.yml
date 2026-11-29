@@ -29,7 +29,7 @@ jobs:
               "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/$file" -o "$file"
           done
           sha256sum --check <<'CHECKSUMS'
-          d3b407b64a32d4977d4bf8f0b0a02fef3d69ddb4de84f264e01e13f21400c374  manifest.json
+          4e3411977dd54e78a57747c0ac9b208c9601c7e12e42f0e857d07c92d8f208e2  manifest.json
           86b9c4fd2a3603fd7a9285a575e2d4070d3e4dae29fb7e72df4bb378fb8d8865  main.js
           670ae66b4855a6a25a52ba5e99dd0296931a5769567e0c8efffc5204cabd9964  styles.css
           CHECKSUMS
@@ -40,10 +40,12 @@ jobs:
               --notes "公开安装包。在空白笔记库中启用后，可自行建立事项和人员。"
           else
             mkdir previous
-            gh release download "$version" --repo "$GH_REPO" --dir previous --pattern main.js
-            if ! cmp -s main.js previous/main.js; then
-              gh release upload "$version" main.js --repo "$GH_REPO" --clobber
-            fi
+            gh release download "$version" --repo "$GH_REPO" --dir previous               --pattern manifest.json --pattern main.js --pattern styles.css
+            for file in "${assets[@]}"; do
+              if ! cmp -s "$file" "previous/$file"; then
+                gh release upload "$version" "$file" --repo "$GH_REPO" --clobber
+              fi
+            done
           fi
 
           mkdir downloaded

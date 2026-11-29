@@ -1,0 +1,781 @@
+/* =====================================================================
+   BigCaseManager2 · calendar.css（0.0.4；0.0.5 窄屏周视图 dayrow、窄屏页头收紧、大事项行、data-locked、条目焦点环、「+N」胶囊）—— 日历页
+   DOM：/workspace/bcm2/b-004/dom-004.md + src/ui/calendar-view/impl/CalendarGrid.tsx、src/views/calendar/** @cursor/bcm2-ui-004
+     div.bcm2-cal[data-narrow] > .bcm2-cal-head（nav / title / legend / seg mode / seg who）
+       > p.bcm2-cal-pending? > .bcm2-cal-body（.bcm2-cal-scale + .bcm2-cal-grid） > section.bcm2-cal-list
+   三档：>1024 头部一行、格高 112；640–1024 头部可换行、格高 96；<640 周视图竖排 7 天（星期在左、条目在右），
+   月视图格内只剩日号与色点，点击区 ≥44。
+   颜色：条目 / 图例都用一级色 --bcm2-c（组件内联），淡底 + 色条 + 加深字；混合比例在 tokens.css（暗色只在那里改）。
+   不用 display:none 隐藏条目：窄月格把条目收成色点（尺寸收小 + 溢出裁切），条目仍在。
+   ===================================================================== */
+
+/* 日历视图沿用整宽列网格（当天列表里复用 ItemRow / FixedRow）；操作列放 .bcm2-cal-row-tools（来源标签 + 3 钮） */
+.bcm2-root .bcm2-view[data-view="calendar"] {
+  --bcm2-flow-cols:
+    var(--bcm2-w-check)
+    minmax(0, 1fr)
+    96px
+    120px
+    64px
+    minmax(96px, 160px)
+    72px
+    var(--bcm2-cal-tools-w);
+  --bcm2-flow-gap: 12px;
+}
+
+.bcm2-root .bcm2-cal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+  min-width: 0;
+}
+
+/* ---------- 顶部：‹ 今天 › · 标题 · 图例 ……… 月/周 · 负责人 ---------- */
+.bcm2-root .bcm2-cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-cal-nav { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+.bcm2-root .bcm2-cal-nav > .bcm2-btn[data-role="today"] { font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-cal-title {
+  flex: none;
+  margin: 0 var(--bcm2-sp-1);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-cal-fs-title);
+  font-weight: var(--bcm2-fw-title);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: var(--bcm2-lh-tight);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-cal-legend {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--bcm2-sp-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bcm2-root .bcm2-cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  white-space: nowrap;
+  cursor: default;
+}
+.bcm2-root .bcm2-cal-legend-item > .bcm2-bar { width: var(--bcm2-w-bar); height: 12px; }
+.bcm2-root .bcm2-cal-head > .bcm2-seg { flex: none; }
+
+/* 数据层未接上（过渡期） */
+.bcm2-root .bcm2-cal-pending {
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-fill);
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+}
+
+/* ---------- 主体：左侧比例（竖排分段）+ 右侧网格 ---------- */
+.bcm2-root .bcm2-cal-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-seg.bcm2-cal-scale {
+  flex-direction: column;
+  align-items: stretch;
+  height: auto;
+  border-radius: var(--bcm2-r-row);
+}
+.bcm2-root .bcm2-cal-scale > .bcm2-seg-btn { justify-content: center; min-width: 44px; border-radius: 6px; }
+
+/* ---------- 网格 ---------- */
+.bcm2-root .bcm2-cal-grid {
+  --bcm2-cal-cell-min: 112px;
+  --bcm2-cal-entry-h: 20px;
+  --bcm2-cal-entry-fs: 12px;
+  --bcm2-cal-daynum: 22px;
+  min-width: 0;
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+/* 80%：整体缩字号与格高（不用 transform，免得拖放坐标偏） */
+.bcm2-root .bcm2-cal-grid[data-scale="80"] {
+  --bcm2-cal-cell-min: 90px;
+  --bcm2-cal-entry-h: 17px;
+  --bcm2-cal-entry-fs: 10.5px;
+  --bcm2-cal-daynum: 19px;
+}
+.bcm2-root .bcm2-cal-grid[data-mode="week"] { --bcm2-cal-cell-min: 320px; }
+.bcm2-root .bcm2-cal-grid[data-mode="week"][data-scale="80"] { --bcm2-cal-cell-min: 256px; }
+/* 按实际周数排行（data-rows / --bcm2-cal-rows = weeks.length，4/5/6；周视图 1）：不补空周。
+   月视图：每行基础高 = (月网格总高 − 星期表头) / 行数，行数少时每行自动变高；
+   拉长 / 格内滚动只撑高本行（minmax(基础高, auto)），不连带其它周一起变高。 */
+.bcm2-root .bcm2-cal-grid {
+  --bcm2-cal-weekdays-h: 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto repeat(var(--bcm2-cal-rows, 5), minmax(var(--bcm2-cal-row-h, var(--bcm2-cal-cell-min)), auto));
+}
+.bcm2-root .bcm2-cal-grid[data-mode="month"] {
+  --bcm2-cal-cell-min: 72px;
+  --bcm2-cal-row-h: max(var(--bcm2-cal-cell-min), calc((var(--bcm2-cal-month-h) - var(--bcm2-cal-weekdays-h)) / var(--bcm2-cal-rows, 5)));
+}
+.bcm2-root .bcm2-cal-grid[data-mode="month"][data-scale="80"] {
+  --bcm2-cal-cell-min: 60px;
+  --bcm2-cal-row-h: max(var(--bcm2-cal-cell-min), calc((var(--bcm2-cal-month-h-80) - var(--bcm2-cal-weekdays-h)) / var(--bcm2-cal-rows, 5)));
+}
+
+.bcm2-root .bcm2-cal-weekdays,
+.bcm2-root .bcm2-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.bcm2-root .bcm2-cal-weekdays { min-height: var(--bcm2-cal-weekdays-h); box-sizing: border-box; border-bottom: 0.5px solid var(--bcm2-sep); }
+.bcm2-root .bcm2-cal-weekday {
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-2) 6px;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  text-align: right;
+}
+/* 周末列表头略淡 */
+.bcm2-root .bcm2-cal-weekday:is(:first-child, :last-child) { color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-cal-week + .bcm2-cal-week { border-top: 0.5px solid var(--bcm2-line); }
+
+.bcm2-root .bcm2-cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--bcm2-cal-cell-min);
+  padding: 4px 4px 6px;
+  box-sizing: border-box;
+  cursor: default;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-cal-cell + .bcm2-cal-cell { box-shadow: inset 0.5px 0 0 var(--bcm2-line); }
+.bcm2-root .bcm2-cal-week:last-child > .bcm2-cal-cell:first-child { border-bottom-left-radius: var(--bcm2-r-sheet); }
+.bcm2-root .bcm2-cal-week:last-child > .bcm2-cal-cell:last-child { border-bottom-right-radius: var(--bcm2-r-sheet); }
+.bcm2-root .bcm2-cal-cell[data-in-month="false"] { background: var(--bcm2-cal-out-bg); }
+.bcm2-root .bcm2-cal-cell[data-selected="true"] { background: var(--bcm2-cal-selected-bg); }
+
+.bcm2-root .bcm2-cal-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: var(--bcm2-cal-daynum);
+}
+.bcm2-root .bcm2-cal-daynum {
+  display: inline-grid;
+  place-items: center;
+  order: 2;
+  margin-left: auto;
+  min-width: var(--bcm2-cal-daynum);
+  height: var(--bcm2-cal-daynum);
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--bcm2-r-pill);
+  color: var(--bcm2-text);
+  font-size: calc(var(--bcm2-cal-entry-fs) + 1px);
+  font-weight: var(--bcm2-fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root .bcm2-cal-cell[data-in-month="false"] .bcm2-cal-daynum { color: var(--bcm2-text-4); font-weight: var(--bcm2-fw-regular); }
+/* 今天：日号实心蓝圆（苹果日历的「今天」做法，用本插件强调色） */
+.bcm2-root .bcm2-cal-cell[data-today="true"] .bcm2-cal-daynum { background: var(--bcm2-accent); color: #fff; font-weight: var(--bcm2-fw-title); }
+.bcm2-root .bcm2-cal-cell[data-selected="true"]:not([data-today="true"]) .bcm2-cal-daynum { color: var(--bcm2-accent); font-weight: var(--bcm2-fw-title); }
+/* 例行圆点在左上，日号在右上（日号 order:2 靠右；圆点容器 order:1） */
+.bcm2-root .bcm2-cal-corner { order: 1; display: inline-flex; align-items: center; min-width: 0; }
+
+/* 拖到格子上方 */
+.bcm2-root .bcm2-cal-cell[data-drop="over"] {
+  background: var(--bcm2-drop-over-fill);
+  box-shadow: inset 0 0 0 1.5px var(--bcm2-accent);
+}
+
+/* ---------- 格内条目 ---------- */
+.bcm2-root .bcm2-cal-items { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bcm2-root .bcm2-cal-entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--bcm2-cal-entry-h);
+  padding: 0 6px 0 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bcm2-c, var(--bcm2-l1-none)) var(--bcm2-cal-entry-bg-amt), var(--bcm2-surface));
+  color: color-mix(in srgb, var(--bcm2-c, var(--bcm2-text-3)) var(--bcm2-cal-entry-ink-amt), var(--bcm2-text));
+  font-size: var(--bcm2-cal-entry-fs);
+  line-height: var(--bcm2-cal-entry-h);
+  white-space: nowrap;
+  cursor: default;
+  transition: opacity var(--bcm2-dur-micro) var(--bcm2-ease), background-color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-cal-entry > .bcm2-bar {
+  align-self: stretch;
+  width: var(--bcm2-w-bar);
+  height: auto;
+  border-radius: 0;
+}
+.bcm2-root .bcm2-cal-entry-time {
+  flex: none;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root .bcm2-cal-entry-title { flex: 1 1 auto; min-width: 0; overflow: hidden; font-weight: var(--bcm2-fw-medium); text-overflow: ellipsis; }
+/* 临时追加：色条改虚线感（短段），与正式事项区分；不另加文字 */
+.bcm2-root .bcm2-cal-entry[data-source="temp"] > .bcm2-bar {
+  background: repeating-linear-gradient(180deg, var(--bcm2-c, var(--bcm2-l1-temp)) 0 3px, transparent 3px 5px);
+}
+.bcm2-root .bcm2-cal-entry[draggable="true"] { cursor: grab; }
+/* 0.0.5：条目可 Tab 聚焦（Enter / 空格 = 点击）：内描边焦点环（格子 / 滚动区会裁外描边） */
+.bcm2-root .bcm2-cal-entry:focus { outline: 0; }
+.bcm2-root .bcm2-cal-entry:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--bcm2-focus); }
+.bcm2-root .bcm2-cal-entry[data-state="failed"]:focus-visible { box-shadow: inset 0 0 0 2px var(--bcm2-focus), inset 0 0 0 3px color-mix(in srgb, var(--bcm2-red) 55%, transparent); }
+.bcm2-root .bcm2-cal-entry[draggable="true"]:active { cursor: grabbing; }
+.bcm2-root .bcm2-cal-entry[data-dragging="source"] { opacity: var(--bcm2-drag-dim); }
+/* 已完成：灰底灰字、色条变灰、细删除线（组件已把它排到格尾） */
+.bcm2-root .bcm2-cal-entry[data-done="true"] {
+  background: var(--bcm2-fill);
+  color: var(--bcm2-text-3);
+}
+.bcm2-root .bcm2-cal-entry[data-done="true"] > .bcm2-bar { background: var(--bcm2-text-4); opacity: 0.6; }
+.bcm2-root .bcm2-cal-entry[data-done="true"] > .bcm2-cal-entry-title {
+  font-weight: var(--bcm2-fw-regular);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--bcm2-text-3) 60%, transparent);
+}
+.bcm2-root .bcm2-cal-entry[data-state="saving"] { opacity: 0.55; }
+/* 拖放失败：红描边 + 行尾「失败 重试」（bug 16） */
+.bcm2-root .bcm2-cal-entry[data-state="failed"] {
+  height: auto;
+  min-height: var(--bcm2-cal-entry-h);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcm2-red) 55%, transparent);
+}
+.bcm2-root .bcm2-cal-entry > .bcm2-failed {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--bcm2-red);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-cal-entry > .bcm2-failed > .bcm2-retry { padding: 0 3px; font-size: 11px; line-height: 16px; }
+
+/* 「+N」= 克制的小灰胶囊（次级按钮）；「收起」= 强调色文字钮 */
+.bcm2-root :is(.bcm2-cal-more, .bcm2-cal-collapse) {
+  align-self: flex-start;
+  height: 18px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--bcm2-r-tag);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 18px;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cal-more {
+  position: relative;
+  isolation: isolate;
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root .bcm2-cal-collapse { color: var(--bcm2-accent); }
+.bcm2-root .bcm2-cal-collapse:hover { background: var(--bcm2-fill-2); }
+.bcm2-root .bcm2-cal-more:hover { background: var(--bcm2-line-strong); color: var(--bcm2-text); }
+.bcm2-root :is(.bcm2-cal-more, .bcm2-cal-collapse):focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* 拉长的那一格：浮起（阴影 + 圆角），行高随之变高；≥14 条格内滚动 */
+.bcm2-root .bcm2-cal-cell[data-expanded="true"] {
+  z-index: 2;
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-pop);
+}
+.bcm2-root .bcm2-cal-cell[data-scroll="true"] > .bcm2-cal-items {
+  max-height: var(--bcm2-cal-scroll-max);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 12px), transparent);
+}
+
+/* ---------- 例行：格角青绿圆点 + 悬停卡 ---------- */
+.bcm2-root .bcm2-cal-dot-zone { display: inline-flex; padding: 6px; margin: -6px; }
+.bcm2-root .bcm2-cal-dot {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cal-dot::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--bcm2-routine);
+  transition: transform var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-cal-dot:is(:hover, [aria-expanded="true"])::before { transform: scale(1.3); }
+.bcm2-root .bcm2-cal-dot:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* 卡挂在格子里（格子 position:relative），默认在格角下方、左对齐；靠右两列向左翻，末两行向上翻 */
+.bcm2-root .bcm2-cal-card {
+  position: absolute;
+  top: calc(4px + var(--bcm2-cal-daynum) + 2px);
+  left: 4px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--bcm2-w-cal-card);
+  max-width: min(var(--bcm2-w-cal-card), 86vw);
+  padding: 4px 0;
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-pop-bg);
+  box-shadow: var(--bcm2-shadow-pop);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-hint);
+  white-space: normal;
+  cursor: default;
+}
+.bcm2-root .bcm2-cal-cell:nth-child(n+6) .bcm2-cal-card { left: auto; right: 4px; }
+.bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-week:nth-last-child(-n+2):not(:nth-child(-n+3)) .bcm2-cal-card {
+  top: auto;
+  bottom: calc(100% - 4px - var(--bcm2-cal-daynum) - 2px);
+}
+.bcm2-root .bcm2-cal-card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title time"
+    "rule  local"
+    "owners owners";
+  gap: 1px var(--bcm2-sp-2);
+  padding: 6px var(--bcm2-sp-3);
+}
+.bcm2-root .bcm2-cal-card-row + .bcm2-cal-card-row { box-shadow: inset 0 0.5px 0 var(--bcm2-line); }
+.bcm2-root .bcm2-cal-card-title {
+  grid-area: title;
+  justify-self: start;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 18px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cal-card-title::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--bcm2-routine);
+  vertical-align: middle;
+}
+.bcm2-root .bcm2-cal-card-title:hover { color: var(--bcm2-accent); text-decoration: underline; }
+.bcm2-root .bcm2-cal-card-title:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; border-radius: 3px; }
+.bcm2-root .bcm2-cal-card-rule { grid-area: rule; min-width: 0; padding-left: 12px; color: var(--bcm2-text-2); overflow-wrap: anywhere; }
+.bcm2-root .bcm2-cal-card-time { grid-area: time; align-self: center; color: var(--bcm2-text); font-variant-numeric: tabular-nums; font-weight: var(--bcm2-fw-medium); white-space: nowrap; }
+.bcm2-root .bcm2-cal-card-local { grid-area: local; justify-self: end; color: var(--bcm2-text-3); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bcm2-root .bcm2-cal-card-owners { grid-area: owners; padding-left: 12px; color: var(--bcm2-text-3); font-size: 11px; }
+
+/* ---------- 当天列表 ---------- */
+.bcm2-root .bcm2-cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+  padding: 0 var(--bcm2-sp-3) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-sheet);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-cal-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-height: var(--bcm2-h-group);
+  padding-top: var(--bcm2-sp-2);
+  border-bottom: 0.5px solid var(--bcm2-sep);
+  padding-bottom: var(--bcm2-sp-2);
+}
+.bcm2-root .bcm2-cal-list-day {
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-cal-fs-title);
+  font-weight: var(--bcm2-fw-title);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-root .bcm2-cal-list-head > .bcm2-seg { margin-left: auto; }
+.bcm2-root .bcm2-cal-list-head .bcm2-seg-btn > .bcm2-count { margin-left: 4px; }
+
+.bcm2-root .bcm2-cal-upper { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-cal-upper-title {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  margin: 0;
+  padding: var(--bcm2-sp-1) 0 6px;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-title);
+  letter-spacing: 0.02em;
+}
+/* 「没有事项」：列表内的轻量空态（覆盖页面级占位的大虚线框） */
+.bcm2-root .bcm2-cal-upper .bcm2-placeholder {
+  min-height: 48px;
+  max-width: none;
+  margin: 0;
+  padding: var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-row);
+  background: var(--bcm2-fill);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-item);
+  font-weight: var(--bcm2-fw-regular);
+}
+/* 列表里的底部分区（复用 BottomSection）：不再套一层卡，用分隔线接在上区下方 */
+.bcm2-root .bcm2-cal-list .bcm2-today-bottom { padding: 0; border-radius: 0; background: transparent; box-shadow: inset 0 0.5px 0 var(--bcm2-sep); }
+
+/* 行尾工具 div.bcm2-cal-row-tools：article 的兄弟；wrap 两列网格，工具叠在行第一行的操作列上 */
+.bcm2-root .bcm2-cal-list .bcm2-row-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+}
+.bcm2-root .bcm2-cal-list .bcm2-row-wrap > * { grid-column: 1 / -1; min-width: 0; }
+.bcm2-root .bcm2-cal-list .bcm2-row-wrap > .bcm2-row { grid-row: 1; }
+.bcm2-root .bcm2-cal-list .bcm2-row-wrap > .bcm2-cal-row-tools {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: calc(20px - var(--bcm2-w-rowact) / 2);   /* 单行行中线 = 6 + 28/2 */
+}
+.bcm2-root .bcm2-cal-row-tools > .bcm2-cal-src { margin-right: 4px; }
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-4); cursor: grab; }
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon[data-role="drag"]:active { cursor: grabbing; }
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon[data-role="delete"]:hover { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-cal-row-tools:is(:hover, :focus-within)) > .bcm2-row:not([aria-expanded="true"]) { background: var(--bcm2-fill); }
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-row[aria-expanded="true"]) > .bcm2-cal-row-tools > .bcm2-icon[data-role="edit"] { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root .bcm2-row-wrap:has(> .bcm2-row[data-state="leaving"]) > .bcm2-cal-row-tools { animation: bcm2-leave var(--bcm2-dur-leave) var(--bcm2-ease) forwards; }
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon:disabled,
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon:disabled:active { opacity: 0.4; cursor: not-allowed; }
+.bcm2-root .bcm2-cal-row-tools > .bcm2-icon:disabled:hover { background: transparent; color: var(--bcm2-text-3); }
+
+/* 来源标签（灰）：未完事项 / 临时追加；例行青绿、日常本色（中性） */
+.bcm2-root .bcm2-cal-src {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-3);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-cal-src[data-src="routine"] {
+  background: color-mix(in srgb, var(--bcm2-routine) 16%, var(--bcm2-surface));
+  color: color-mix(in srgb, var(--bcm2-routine) var(--bcm2-cal-entry-ink-amt), var(--bcm2-text));
+}
+.bcm2-root .bcm2-cal-src[data-src="daily"] { background: transparent; box-shadow: inset 0 0 0 0.5px var(--bcm2-line-strong); color: var(--bcm2-text-2); }
+
+/* 例行 / 日常行下的说明行：来源 · 规则 · 起始日 · 去例行页；与名称列对齐 */
+.bcm2-root .bcm2-cal-fixed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--bcm2-sp-2);
+  margin-top: -4px;
+  padding: 0 0 6px calc(var(--bcm2-w-check) + var(--bcm2-flow-gap));
+  color: var(--bcm2-text-3);
+  font-size: 11px;
+}
+.bcm2-root .bcm2-cal-fixed-rule { color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-cal-fixed-start { font-variant-numeric: tabular-nums; }
+.bcm2-root .bcm2-cal-goto {
+  height: auto;
+  min-height: 0;
+  margin: 0 0 0 auto;
+  padding: 0 var(--bcm2-sp-1);
+  border: 0;
+  border-radius: var(--bcm2-r-tag);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-accent);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 18px;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cal-goto::after { content: " ›"; }
+.bcm2-root .bcm2-cal-goto:hover { text-decoration: underline; }
+.bcm2-root .bcm2-cal-goto:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* 非今天的例行 / 日常行：article[data-locked="true"]（0.0.5 起由组件给出，替换原 title 匹配）；整行置灰，说明行一起淡 */
+.bcm2-root article.bcm2-row[data-locked="true"] { opacity: 0.55; }
+.bcm2-root .bcm2-row-wrap:has(> article.bcm2-row[data-locked="true"]) > .bcm2-cal-fixed-meta { opacity: 0.55; }
+.bcm2-root article.bcm2-row[data-locked="true"] > .bcm2-dot:disabled { opacity: 1; cursor: not-allowed; }
+
+/* ---------- 大事项行 article.bcm2-row.bcm2-cal-case（0.0.5：一级色 --bcm2-c + data-color-key） ----------
+   不走整宽列网格（子节点没有区域）：圆点列画一级色条；「大事项」标签 + 名称落在名称列；时刻靠右、在行尾工具前。 */
+.bcm2-root .bcm2-cal-list .bcm2-row.bcm2-cal-case {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+}
+.bcm2-root .bcm2-cal-list .bcm2-row.bcm2-cal-case::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: var(--bcm2-w-check);
+  height: 16px;
+  margin-right: calc(var(--bcm2-flow-gap) - var(--bcm2-sp-2));
+  background: linear-gradient(90deg, transparent calc(50% - 1.5px), var(--bcm2-c, var(--bcm2-l1-none)) 0 calc(50% + 1.5px), transparent 0);
+  border-radius: 2px;
+}
+.bcm2-root .bcm2-cal-case > .bcm2-cal-src[data-src="case"] {
+  background: color-mix(in srgb, var(--bcm2-c, var(--bcm2-text-3)) 14%, var(--bcm2-surface));
+  color: color-mix(in srgb, var(--bcm2-c, var(--bcm2-text-3)) var(--bcm2-cal-entry-ink-amt), var(--bcm2-text));
+}
+.bcm2-root .bcm2-cal-case-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-cal-case-time { flex: none; margin-left: auto; padding-right: var(--bcm2-sp-2); color: var(--bcm2-text-2); font-variant-numeric: tabular-nums; }
+.bcm2-root .bcm2-cal-case > .bcm2-failed { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--bcm2-red); font-size: var(--bcm2-fs-hint); }
+.bcm2-root .bcm2-cal-case[data-state="saving"] { opacity: 0.55; }
+.bcm2-root .bcm2-cal-case[data-state="failed"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcm2-red) 45%, transparent); }
+/* 有行尾工具（拖柄）时给它让位 */
+.bcm2-root .bcm2-cal-list .bcm2-row-wrap:has(> .bcm2-cal-row-tools) > .bcm2-row.bcm2-cal-case { padding-right: calc(var(--bcm2-w-rowact) + var(--bcm2-sp-3)); }
+.bcm2-root .bcm2-cal-cases { margin-top: 2px; }
+
+/* 删除提示条「已移入回收站」+「撤销」：Toast[data-kind="deleted"]，走 overlays.css 的 .bcm2-toast 基样式，
+   与拖放成功（data-kind="done"）同一外观；只有 error 带红色左线。这里不另写。 */
+
+/* ---------- 只读：拖动关闭、写入钮由组件 disabled；条目不显示 grab ---------- */
+.bcm2-root .bcm2-cal .bcm2-cal-entry:not([draggable="true"]) { cursor: default; }
+
+/* ---------- 中档 640–1024 ---------- */
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-view[data-view="calendar"] {
+    --bcm2-flow-cols:
+      var(--bcm2-w-check)
+      minmax(0, 1fr)
+      72px
+      96px
+      60px
+      minmax(64px, 112px)
+      64px
+      var(--bcm2-cal-tools-w);
+    --bcm2-flow-gap: 10px;
+  }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] { --bcm2-cal-row-h: max(var(--bcm2-cal-cell-min), calc((var(--bcm2-cal-month-h) * 0.85 - var(--bcm2-cal-weekdays-h)) / var(--bcm2-cal-rows, 5))); }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"][data-scale="80"] { --bcm2-cal-row-h: max(var(--bcm2-cal-cell-min), calc((var(--bcm2-cal-month-h-80) * 0.85 - var(--bcm2-cal-weekdays-h)) / var(--bcm2-cal-rows, 5))); }
+  .bcm2-root .bcm2-cal-legend { flex-basis: 100%; order: 9; }
+  .bcm2-root .bcm2-cal-head > .bcm2-seg[data-role="mode"] { margin-left: auto; }
+  .bcm2-root .bcm2-cal-entry-time { font-size: 0.92em; }
+}
+
+/* 0.0.5 窄屏周视图（组件在视口 <640 时给 stacked；不放进容器查询，有 data-stacked 就按行排）：data-stacked="true"，每天一个真 row：div.bcm2-cal-dayrow[role=row] > 星期(rowheader) + 日格(gridcell)。
+   网格本身 block，dayrow 两列网格（星期 40 · 日格）；行间细线；不用 display:contents。 */
+.bcm2-root .bcm2-cal-grid[data-stacked="true"] { display: block; }
+.bcm2-root .bcm2-cal-dayrow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 0;
+}
+.bcm2-root .bcm2-cal-dayrow + .bcm2-cal-dayrow { border-top: 0.5px solid var(--bcm2-line); }
+.bcm2-root .bcm2-cal-dayrow > .bcm2-cal-weekday {
+  padding: 15px 0 0;
+  text-align: center;
+}
+.bcm2-root .bcm2-cal-dayrow:has(> .bcm2-cal-cell[data-today="true"]) > .bcm2-cal-weekday { color: var(--bcm2-accent); font-weight: var(--bcm2-fw-title); }
+.bcm2-root .bcm2-cal-dayrow > .bcm2-cal-cell {
+  min-height: 52px;
+  padding: 8px var(--bcm2-sp-2) 8px 4px;
+  box-shadow: none;
+}
+.bcm2-root .bcm2-cal-dayrow:first-child > .bcm2-cal-cell { border-top-right-radius: var(--bcm2-r-sheet); }
+.bcm2-root .bcm2-cal-dayrow:last-child > .bcm2-cal-cell { border-bottom-right-radius: var(--bcm2-r-sheet); }
+.bcm2-root .bcm2-cal-dayrow > .bcm2-cal-cell[data-drop="over"] { box-shadow: inset 0 0 0 1.5px var(--bcm2-accent); }
+.bcm2-root .bcm2-cal-dayrow > .bcm2-cal-cell[data-expanded="true"] { box-shadow: none; border-radius: 0; }
+.bcm2-root .bcm2-cal-dayrow .bcm2-cal-cell-head { justify-content: flex-start; min-height: 24px; }
+.bcm2-root .bcm2-cal-dayrow .bcm2-cal-daynum { order: 0; margin-left: 0; }
+.bcm2-root .bcm2-cal-dayrow .bcm2-cal-corner { order: 1; }
+.bcm2-root .bcm2-cal-dayrow .bcm2-cal-entry { --bcm2-cal-entry-h: 26px; font-size: 13px; }
+.bcm2-root .bcm2-cal-dayrow :is(.bcm2-cal-more, .bcm2-cal-collapse) { margin-left: 0; }
+
+/* ---------- 窄档 <640 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-view[data-view="calendar"] {
+    --bcm2-flow-cols: var(--bcm2-hit-min) minmax(0, 1fr) auto auto auto;
+    --bcm2-flow-gap: 8px;
+  }
+  /* 0.0.5 页头收紧（原来 5 行，周格从 y≈392 才开始）：页头 / 主体两层无语义 div 用 display:contents 摊平，
+     由 .bcm2-cal 一张网格排成 3 行——[标题 ……… ‹ 今天 ›] / [图例] / [月周 · 比例 · 负责人]，网格紧随其后。
+     （只摊平无 role 的包裹层；role=group 的分段、role=grid 的网格本身不动。） */
+  .bcm2-root .bcm2-cal {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "title  title  nav"
+      "legend legend legend"
+      "mode   scale  who"
+      "pend   pend   pend"
+      "grid   grid   grid"
+      "list   list   list";
+    gap: 6px var(--bcm2-sp-2);
+    align-items: center;
+  }
+  .bcm2-root .bcm2-cal > :is(.bcm2-cal-head, .bcm2-cal-body) { display: contents; }
+  .bcm2-root .bcm2-cal-title { grid-area: title; min-width: 0; margin: 0; overflow: hidden; font-size: var(--bcm2-fs-page); text-overflow: ellipsis; }
+  .bcm2-root .bcm2-cal-nav { grid-area: nav; justify-self: end; gap: 2px; }
+  .bcm2-root .bcm2-cal-nav > .bcm2-btn { flex: none; min-width: var(--bcm2-hit-min); padding: 0 var(--bcm2-sp-2); }
+  .bcm2-root .bcm2-cal-legend { grid-area: legend; gap: 2px var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-cal-head > .bcm2-seg[data-role="mode"] { grid-area: mode; margin-left: 0; }
+  .bcm2-root .bcm2-cal-head > .bcm2-seg[data-role="who"] { grid-area: who; min-width: 0; margin-left: 0; }
+  .bcm2-root .bcm2-cal-head > .bcm2-seg > .bcm2-seg-btn { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+  .bcm2-root .bcm2-cal-pending { grid-area: pend; }
+  .bcm2-root .bcm2-cal-grid { grid-area: grid; margin-top: 6px; }
+  .bcm2-root .bcm2-cal-list { grid-area: list; margin-top: 6px; }
+  .bcm2-root .bcm2-seg.bcm2-cal-scale { grid-area: scale; flex-direction: row; justify-self: start; border-radius: var(--bcm2-r-pill); }
+  .bcm2-root .bcm2-cal-scale > .bcm2-seg-btn { min-width: var(--bcm2-hit-min); padding: 0 6px; border-radius: var(--bcm2-r-pill); }
+
+  .bcm2-root :is(.bcm2-cal-more, .bcm2-cal-collapse, .bcm2-cal-goto) { min-height: var(--bcm2-hit-min); min-width: var(--bcm2-hit-min); line-height: var(--bcm2-hit-min); }
+  /* 「+N」点击区 44，胶囊外观仍是 20 高：底色交给 ::before（居中 20 高的圆角块） */
+  .bcm2-root .bcm2-cal-more { background: transparent; }
+  .bcm2-root .bcm2-cal-more::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: max(100% - 12px, 28px);
+    height: 20px;
+    border-radius: var(--bcm2-r-pill);
+    background: var(--bcm2-fill-2);
+    transform: translate(-50%, -50%);
+  }
+  .bcm2-root .bcm2-cal-more:hover { background: transparent; }
+  /* 例行圆点：点击区 44（负外边距抵消，不撑格头） */
+  .bcm2-root .bcm2-cal-dot { width: var(--bcm2-hit-min); height: var(--bcm2-hit-min); margin: -15px; }
+  .bcm2-root .bcm2-cal-dot::before { inset: 18px; }
+  .bcm2-root .bcm2-cal-dot-zone { padding: 0; margin: 0; }
+  .bcm2-root .bcm2-cal-card { left: 4px; right: 4px; width: auto; max-width: none; }
+  .bcm2-root .bcm2-cal-card-title { min-height: var(--bcm2-hit-min); }
+
+
+  /* 月视图：格内只剩日号与色点（条目收成 6px 色点，仍在 DOM、只是尺寸收小） */
+  .bcm2-root .bcm2-cal-grid[data-mode="month"],
+  .bcm2-root .bcm2-cal-grid[data-mode="month"][data-scale="80"] { --bcm2-cal-cell-min: 52px; --bcm2-cal-row-h: 52px; --bcm2-cal-daynum: 24px; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-weekday { padding: 6px 0; text-align: center; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-cell { align-items: center; padding: 4px 2px; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-cell-head { justify-content: center; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-daynum { margin-left: 0; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-corner { position: absolute; top: 2px; right: 2px; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-items { flex-flow: row wrap; justify-content: center; gap: 3px; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-entry {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--bcm2-c, var(--bcm2-l1-none));
+    font-size: 0;
+    line-height: 0;
+  }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-entry[data-done="true"] { background: var(--bcm2-text-4); opacity: 0.5; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-entry[data-state="failed"] { box-shadow: 0 0 0 1.5px var(--bcm2-red); }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] :is(.bcm2-cal-more, .bcm2-cal-collapse) { align-self: stretch; padding: 0; font-size: 10px; }
+  .bcm2-root .bcm2-cal-grid[data-mode="month"] .bcm2-cal-cell[data-expanded="true"] { position: relative; }
+
+  /* 当天列表：行尾工具（来源 + 铅笔 + 垃圾桶，44 钮）让位；说明行与名称列对齐 */
+  .bcm2-root .bcm2-cal-list { padding: 0 var(--bcm2-sp-2) var(--bcm2-sp-2); }
+  .bcm2-root .bcm2-cal-list-head > .bcm2-seg { margin-left: 0; flex: 1 1 100%; }
+  .bcm2-root .bcm2-cal-list-head > .bcm2-seg > .bcm2-seg-btn { flex: 1 1 0; justify-content: center; }
+  .bcm2-root .bcm2-cal-list .bcm2-row-wrap:has(> .bcm2-cal-row-tools) > .bcm2-row { padding-right: calc(var(--bcm2-cal-tools-w-narrow) + var(--bcm2-sp-2)); }
+  .bcm2-root .bcm2-cal-list .bcm2-row-wrap:has(> .bcm2-cal-row-tools > [data-role="delete"]) { --bcm2-cal-tools-w-narrow: calc(var(--bcm2-hit-min) * 2 + 6px); }
+  /* 窄档：工具区宽只容 44 钮，来源标签折到钮下方（第二行右侧让位区内），给名称多留宽度 */
+  .bcm2-root .bcm2-cal-list .bcm2-row-wrap > .bcm2-cal-row-tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: var(--bcm2-cal-tools-w-narrow);
+    margin-top: calc(28px - var(--bcm2-hit-min) / 2);
+    margin-right: calc(4px - var(--bcm2-sp-2));
+  }
+  .bcm2-root .bcm2-cal-row-tools > .bcm2-cal-src { order: 9; margin: 0 4px 0 auto; }
+  .bcm2-root .bcm2-cal-row-tools > .bcm2-icon { width: var(--bcm2-hit-min); height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-cal-fixed-meta { padding-left: calc(var(--bcm2-hit-min) + var(--bcm2-flow-gap)); margin-top: 0; }
+  /* 大事项行：色条占圆点列（44）、标签与名称列对齐，不贴边；时刻折到名称下方也行 */
+  .bcm2-root .bcm2-cal-list .bcm2-row.bcm2-cal-case { flex-wrap: wrap; min-height: var(--bcm2-hit-min); row-gap: 2px; }
+  .bcm2-root .bcm2-cal-list .bcm2-row.bcm2-cal-case::before { width: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-cal-case-title { flex: 1 1 0; }
+  .bcm2-root .bcm2-cal-case-time { margin-left: 0; }
+}

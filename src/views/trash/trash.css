@@ -1,0 +1,215 @@
+/* =====================================================================
+   BigCaseManager2 · trash.css（0.0.1）—— 回收站列表 + 恢复
+   DOM：dom-001.md §8（§5 作废：无类型分段、无 ul/li、无 data-trash-id；
+   空态是 p.bcm2-placeholder，与列表二者只出其一）。
+   bcm2-saving / bcm2-failed 挂在行本身；失败时末子元素为 p.bcm2-row-error。
+   ===================================================================== */
+.bcm2-root .bcm2-trash {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bcm2-root .bcm2-trash-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-trash-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  column-gap: var(--bcm2-sp-3);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 6px 0;
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-root .bcm2-trash-row + .bcm2-trash-row { box-shadow: inset 0 0.5px 0 var(--bcm2-line); }
+.bcm2-root .bcm2-trash-row > .bcm2-tag { justify-self: start; }
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-kind="case"] { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-kind="item"] { background: var(--bcm2-pending-soft); color: var(--bcm2-pending-ink); }
+.bcm2-root .bcm2-trash-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-trash-row[data-kind="case"] > .bcm2-trash-name { font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-trash-at {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-trash-row > .bcm2-btn:is([data-role="restore"], [data-role="purge"]) { height: 26px; padding: 0 var(--bcm2-sp-3); }
+.bcm2-root .bcm2-trash-row > .bcm2-btn[data-role="purge"] { margin-left: calc(-1 * var(--bcm2-sp-2)); }
+.bcm2-root .bcm2-trash-row > .bcm2-row-error {
+  grid-column: 1 / -1;
+  justify-self: start;
+  width: max-content;
+  max-width: 100%;
+  margin-top: var(--bcm2-sp-1);
+}
+/* 恢复中 / 失败：类名挂在行上（与 §6 行内 span.bcm2-saving 不是同一层），不要继承那套字色 */
+.bcm2-root .bcm2-trash-row.bcm2-saving,
+.bcm2-root .bcm2-trash-row[data-state="saving"] { opacity: 0.6; color: inherit; font-weight: inherit; }
+.bcm2-root .bcm2-trash-row.bcm2-failed,
+.bcm2-root .bcm2-trash-row[data-state="failed"] {
+  color: inherit;
+  font-weight: inherit;
+  box-shadow: inset 3px 0 0 var(--bcm2-red);
+}
+.bcm2-root .bcm2-trash-row[data-state="leaving"] { animation: bcm2-leave var(--bcm2-dur-leave) var(--bcm2-ease) forwards; }
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-trash-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "tag name restore purge"
+      ".   at   restore purge";
+    column-gap: var(--bcm2-sp-2);
+    row-gap: 2px;
+    min-height: var(--bcm2-hit-min);
+    padding: var(--bcm2-sp-2) 0;
+  }
+  .bcm2-root .bcm2-trash-row > .bcm2-tag { grid-area: tag; }
+  .bcm2-root .bcm2-trash-name { grid-area: name; }
+  .bcm2-root .bcm2-trash-at { grid-area: at; }
+  .bcm2-root .bcm2-trash-row > .bcm2-btn[data-role="purge"] { grid-area: purge; margin-left: 0; }
+  .bcm2-root .bcm2-trash-row > .bcm2-btn:is([data-role="restore"], [data-role="purge"]) {
+    padding: 0 var(--bcm2-sp-3);
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-trash-row > .bcm2-btn[data-role="restore"] { grid-area: restore; }
+  .bcm2-root .bcm2-trash-head > .bcm2-btn[data-role="purge-all"] { height: var(--bcm2-hit-min); min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-trash-row > .bcm2-row-error { grid-area: unset; grid-column: 1 / -1; }
+}
+
+/* =====================================================================
+   0.0.2 —— 「彻底删除」「全部清空」（TrashView.tsx / TrashRow.tsx @2fa9e37）
+   div.bcm2-trash-head > button.bcm2-btn[data-role=purge-all][data-danger] + p.bcm2-row-error?
+   行内 button.bcm2-btn[data-role=purge][data-danger] 紧跟「恢复」。确认走 ConfirmDialog（模态，见 components.css）。
+   危险钮在列表里只用红字（无底），悬停才出淡红底，不与「恢复」的蓝色主按钮抢层级。
+   ===================================================================== */
+.bcm2-root .bcm2-trash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+  margin: 0 0 var(--bcm2-sp-3);
+}
+.bcm2-root .bcm2-trash-head > .bcm2-row-error { flex: 1 1 100%; order: -1; margin: 0; }
+.bcm2-root :is(.bcm2-trash-head, .bcm2-trash-row) > .bcm2-btn[data-danger="true"] {
+  background: transparent;
+  color: var(--bcm2-red);
+}
+.bcm2-root :is(.bcm2-trash-head, .bcm2-trash-row) > .bcm2-btn[data-danger="true"]:hover { background: var(--bcm2-red-soft); }
+.bcm2-root :is(.bcm2-trash-head, .bcm2-trash-row) > .bcm2-btn[data-danger="true"]:disabled { background: transparent; color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-trash-head + .bcm2-placeholder { margin-top: 0; }
+
+/* =====================================================================
+   0.0.5 —— 来源筛选、来源标签、日常整组展开（dom-005.md「03:32」、TrashView.tsx / TrashRow.tsx @29de9ca）
+   .bcm2-trash-head > .bcm2-trash-filter[role=group]（胶囊，画法见 shared/pages.css）+ 全部清空（靠右）
+   行：标签[data-source=item|routine|daily] · 名称 · 「N 条」展开钮? · 时间 · 恢复 · 彻底删除 · 错误? · ul.bcm2-trash-children?
+   列改用命名区域：有无展开钮的行，时间 / 恢复 / 删除列位一致。
+   ===================================================================== */
+.bcm2-root .bcm2-trash-head > .bcm2-trash-filter { margin-right: auto; }
+/* 来源标签：未完事项 = 待办蓝灰（原 item 色）；例行 = 青绿；日常 = 中性描边；大事项仍是深灰（kind=case） */
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-source="item"] { background: var(--bcm2-pending-soft); color: var(--bcm2-pending-ink); }
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-source="routine"] { background: var(--bcm2-routine-soft); color: var(--bcm2-routine-ink); }
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-source="daily"] { background: transparent; box-shadow: inset 0 0 0 0.5px var(--bcm2-line-strong); color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-kind="case"][data-source] { background: var(--bcm2-fill-2); box-shadow: none; color: var(--bcm2-text); }
+/* 0.0.7：人员条目 / 「人员」来源筛选（标签色；筛选胶囊走 pages.css 统一画法） */
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-kind="person"],
+.bcm2-root .bcm2-trash-row > .bcm2-tag[data-source="people"] {
+  background: var(--bcm2-person-soft);
+  box-shadow: none;
+  color: var(--bcm2-person-ink);
+}
+
+
+.bcm2-root .bcm2-trash-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas: "tag name expand at restore purge";
+}
+.bcm2-root .bcm2-trash-row > .bcm2-tag { grid-area: tag; }
+.bcm2-root .bcm2-trash-row > .bcm2-trash-name { grid-area: name; }
+.bcm2-root .bcm2-trash-row > .bcm2-trash-expand { grid-area: expand; }
+.bcm2-root .bcm2-trash-row > .bcm2-trash-at { grid-area: at; }
+.bcm2-root .bcm2-trash-row > .bcm2-btn[data-role="restore"] { grid-area: restore; }
+.bcm2-root .bcm2-trash-row > .bcm2-btn[data-role="purge"] { grid-area: purge; }
+.bcm2-root .bcm2-trash-row > :is(.bcm2-row-error, .bcm2-trash-children) { grid-column: 1 / -1; }
+
+/* 「N 条」：小灰胶囊 + 右向箭头，展开时箭头朝下 */
+.bcm2-root .bcm2-trash-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill);
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-trash-expand::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.3px 1.3px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-trash-expand[aria-expanded="true"] { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+.bcm2-root .bcm2-trash-expand[aria-expanded="true"]::after { transform: translateY(-2px) rotate(45deg); }
+.bcm2-root .bcm2-trash-expand:hover { background: var(--bcm2-fill-2); }
+.bcm2-root .bcm2-trash-expand:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* 展开的成员：与名称列对齐的细列表，左侧一条细线 */
+.bcm2-root .bcm2-trash-children {
+  margin: 2px 0 var(--bcm2-sp-1) calc(var(--bcm2-sp-3) + 2px);
+  padding: 0 0 0 var(--bcm2-sp-3);
+  border-left: 1.5px solid var(--bcm2-line);
+  list-style: none;
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-trash-child {
+  padding: 3px 0;
+  overflow: hidden;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-trash-head > .bcm2-trash-filter { flex: 1 1 100%; margin-right: 0; }
+  .bcm2-root .bcm2-trash-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "tag name name   restore purge"
+      "at  at   expand restore purge";
+  }
+  .bcm2-root .bcm2-trash-expand { height: var(--bcm2-hit-min); min-width: var(--bcm2-hit-min); justify-content: center; }
+  .bcm2-root .bcm2-trash-children { margin-left: var(--bcm2-sp-2); }
+  .bcm2-root .bcm2-trash-child { padding: 6px 0; font-size: var(--bcm2-fs-item); }
+}

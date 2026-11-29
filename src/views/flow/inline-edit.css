@@ -1,0 +1,28 @@
+/* =====================================================================
+   BigCaseManager2 · inline-edit.css（0.0.1）—— 行内编辑 section.bcm2-form[data-mode="edit"]
+   事项：在 .bcm2-row-wrap 里，依次是 article.bcm2-row[aria-expanded="true"]、.bcm2-restore-pick?、本表单。
+   大事项：在 .bcm2-group 里，header.bcm2-group-head 和 div.bcm2-rows 之间。
+   字段画法、栏宽、放弃确认沿用 form-new.css；这里只改外框、密度、缩进。DOM：dom-001.md §7。
+   ===================================================================== */
+.bcm2-root .bcm2-form[data-mode="edit"] {
+  --bcm2-form-ctrl-h: var(--bcm2-h-field-sm);
+  gap: 10px var(--bcm2-sp-3);
+  margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-3) calc(var(--bcm2-w-check) + var(--bcm2-flow-gap, 12px));
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface-2);
+  box-shadow: inset 0 0 0 0.5px var(--bcm2-line);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+/* 大事项编辑：与组头同宽，不缩进 */
+.bcm2-root .bcm2-group > .bcm2-form[data-kind="case"][data-mode="edit"] { margin: var(--bcm2-sp-2) 0; }
+/* 改过未保存：左侧细强调条 */
+.bcm2-root .bcm2-form[data-mode="edit"][data-dirty="true"] { box-shadow: inset 0 0 0 0.5px var(--bcm2-line), inset 3px 0 0 var(--bcm2-accent); }
+.bcm2-root .bcm2-form[data-mode="edit"] > .bcm2-form-foot { padding-top: 10px; }
+.bcm2-root .bcm2-form[data-mode="edit"] > .bcm2-form-foot > button { padding: 0 var(--bcm2-sp-3); }
+/* 正在编辑的行和表单之间不画分隔线，看起来是一体 */
+.bcm2-root .bcm2-row[aria-expanded="true"] { border-radius: var(--bcm2-r-row) var(--bcm2-r-row) 0 0; }
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-form[data-mode="edit"] { margin-left: 0; padding: var(--bcm2-sp-3); }
+}

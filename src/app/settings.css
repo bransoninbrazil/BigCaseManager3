@@ -1,0 +1,167 @@
+/* =====================================================================
+   BigCaseManager2 · settings.css（0.0.1）—— 设置页里唯一的自有块 div.bcm2-settings
+   页面主体沿用 Obsidian 原生 Setting 样式，这里只管：正式数据源单选与结果说明。
+   DOM：dom-001.md §1。
+   ===================================================================== */
+.bcm2-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  margin: var(--bcm2-sp-3) 0;
+  padding: var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface-2);
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-body) / var(--bcm2-lh-body) var(--bcm2-font);
+}
+/* 数据源选项：苹果风单选卡片，选中淡蓝底 + 细描边 */
+.bcm2-settings label:has(> input[name="bcm2-source"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 0;
+  background: var(--bcm2-surface);
+  box-shadow: inset 0 -0.5px 0 var(--bcm2-line);
+  color: var(--bcm2-text);
+  cursor: pointer;
+}
+.bcm2-settings label:has(> input[name="bcm2-source"]):first-of-type {
+  border-radius: var(--bcm2-r-ctrl) var(--bcm2-r-ctrl) 0 0;
+}
+.bcm2-settings label:has(> input[name="bcm2-source"]):last-of-type {
+  border-radius: 0 0 var(--bcm2-r-ctrl) var(--bcm2-r-ctrl);
+}
+.bcm2-settings label:has(> input[name="bcm2-source"]:checked) {
+  background: var(--bcm2-accent-soft);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bcm2-accent) 55%, transparent);
+}
+.bcm2-settings input[name="bcm2-source"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bcm2-accent);
+}
+.bcm2-settings input[name="bcm2-source"]:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 2px; }
+
+/* 切到可写的两步确认。
+   例外：层挂在 .bcm2-settings 里，Obsidian 设置页外面没有 .bcm2-root，
+   所以这里按 .bcm2-settings 作用域写，不依赖 .bcm2-root .bcm2-layer（也不用 position:fixed）。 */
+.bcm2-settings > .bcm2-layer:has(> .bcm2-confirm[data-kind="official-rw"]) {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  box-sizing: border-box;
+  position: static;
+  left: auto;
+  top: auto;
+  width: auto;
+  max-width: none;
+  margin: var(--bcm2-sp-2) 0 0;
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: color-mix(in srgb, var(--bcm2-red) 6%, var(--bcm2-surface));
+  box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 color-mix(in srgb, var(--bcm2-red) 65%, transparent);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"][data-step="2"] {
+  background: color-mix(in srgb, var(--bcm2-red) 9%, var(--bcm2-surface));
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-confirm-title {
+  flex: 1 1 100%;
+  order: 0;
+  margin: 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-body);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-confirm-body {
+  flex: 1 1 100%;
+  order: 0;
+  margin: 0;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  order: 1;
+  height: var(--bcm2-h-ctrl);
+  min-height: var(--bcm2-h-ctrl);
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bcm2-text) 12%, transparent);
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn:focus-visible {
+  outline: 2px solid var(--bcm2-focus);
+  outline-offset: 2px;
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn[data-danger="true"] {
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn[data-danger="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bcm2-red) 22%, transparent);
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn[data-role="cancel"] {
+  margin-left: auto;
+}
+.bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn[data-role="confirm"] {
+  white-space: normal;
+  text-align: center;
+  line-height: var(--bcm2-lh-tight);
+}
+
+@media (max-width: 639px) {
+  .bcm2-settings label:has(> input[name="bcm2-source"]) {
+    min-height: var(--bcm2-hit-min);
+    padding: 0 16px;
+  }
+  .bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn {
+    flex: 1 1 100%;
+    margin-left: 0;
+    min-height: var(--bcm2-hit-min);
+    height: auto;
+  }
+}
+.bcm2-settings .bcm2-settings-msg {
+  margin: 0;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  overflow-wrap: anywhere;
+}
+.bcm2-settings .bcm2-settings-msg:empty { margin: 0; }
+
+/* ---------- 0.0.2：状态切换隐藏（唯一允许的 display:none 例外）----------
+   SettingsTab 用 classList 切 .bcm2-hidden 临时收起正式写入确认框。
+   div.bcm2-settings 可能在 .bcm2-root 内（插件内设置页），也可能在原生设置页（root 外），两种作用域都写。 */
+.bcm2-root .bcm2-settings .bcm2-hidden,
+.bcm2-settings .bcm2-hidden {
+  display: none;
+}

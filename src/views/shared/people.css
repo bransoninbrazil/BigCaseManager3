@@ -1,0 +1,680 @@
+/* =====================================================================
+   BigCaseManager2 · people.css（0.0.5 选人组件 + 0.0.7 人员页）
+   选人：dom-005.md「03:15」+ PeoplePicker.tsx
+     .bcm2-field.bcm2-people[data-field=owners|helpers][data-open][data-invalid]
+       > span.bcm2-label · ul.bcm2-people-chips > li.bcm2-people-chip[data-bot] > button.bcm2-people-chip-x
+       · input.bcm2-people-search[role=combobox] · .bcm2-people-pop（展开时）· p.bcm2-field-error?
+   画法：已选胶囊与搜索框是兄弟节点，没有外框容器——用字段自身的 ::before 在第二行画一个输入框外框，
+   胶囊和搜索框叠在框内（Mail 收件人栏的样子）；聚焦 / 出错时外框变色。浮层贴在字段下方。
+   0.0.7：选人选择器收窄到 .bcm2-field.bcm2-people 与 .bcm2-people-pop，避免画到人员页上。
+   0.0.8：人员页根改用 .bcm2-people-page，名单 ul.bcm2-people-page-list，行内分组 span.bcm2-people-row-groups。
+   选人字段 .bcm2-field.bcm2-people、弹层 ul.bcm2-people-list、分组区 section.bcm2-people-groups 不改名。
+   人员页 DOM：dom-007.md §3 + PeopleView.tsx / PersonRow.tsx / PeopleGroups.tsx @a00d554。
+   ===================================================================== */
+.bcm2-root .bcm2-field.bcm2-people {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(96px, 1fr);
+  grid-template-areas:
+    "label label"
+    "chips search"
+    "error error";
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.bcm2-root .bcm2-field.bcm2-people > .bcm2-label { grid-area: label; margin-bottom: var(--bcm2-sp-1); }
+.bcm2-root .bcm2-field.bcm2-people > .bcm2-field-error { grid-area: error; margin-top: var(--bcm2-sp-1); }
+/* 外框：第二行整行 */
+.bcm2-root .bcm2-field.bcm2-people::before {
+  content: "";
+  grid-row: 2;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  min-height: var(--bcm2-h-field);
+  box-sizing: border-box;
+  border: 0.5px solid var(--bcm2-field-border);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-field-bg);
+  transition: border-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-field.bcm2-people:focus-within::before { border-color: var(--bcm2-accent); box-shadow: 0 0 0 3px var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-field.bcm2-people[data-invalid="true"]::before { border-color: var(--bcm2-red); box-shadow: 0 0 0 3px var(--bcm2-red-soft); }
+.bcm2-root .bcm2-field.bcm2-people[data-invalid="true"] > .bcm2-label { color: var(--bcm2-red); }
+
+.bcm2-root .bcm2-people-chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 0 4px 6px;
+  list-style: none;
+}
+.bcm2-root .bcm2-people-chips:empty { padding: 0; }
+.bcm2-root .bcm2-people-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 2px 0 8px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-accent-soft);
+  color: var(--bcm2-accent);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-people-chip[data-bot="true"] { background: var(--bcm2-fill-2); color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-people-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-people-chip-x:hover { background: color-mix(in srgb, currentColor 16%, transparent); opacity: 1; }
+.bcm2-root .bcm2-people-chip-x:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 0; }
+.bcm2-root .bcm2-people-chip-x:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* 搜索框：去掉自身外框（外框由 ::before 画） */
+.bcm2-root .bcm2-field.bcm2-people > input.bcm2-people-search {
+  grid-area: search;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: var(--bcm2-h-field);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.bcm2-root .bcm2-field.bcm2-people > input.bcm2-people-search:focus,
+.bcm2-root .bcm2-field.bcm2-people > input.bcm2-people-search:focus-visible { border: 0; box-shadow: none; }
+.bcm2-root .bcm2-field.bcm2-people > input.bcm2-people-search:disabled { cursor: not-allowed; }
+
+/* 0.0.6：日常表单已改为单层 PeoplePicker label，不再藏内层标签。 */
+
+/* ---------- 浮层 ---------- */
+.bcm2-root .bcm2-people-pop {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  left: 0;
+  box-sizing: border-box;
+  width: min(320px, 100%);
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-field.bcm2-people:has(> .bcm2-field-error) > .bcm2-people-pop { top: calc(100% - 18px); }
+.bcm2-root .bcm2-people-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 2px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-seg-track);
+}
+.bcm2-root .bcm2-people-tab {
+  flex: 1 1 0;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-2);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-people-tab:hover { color: var(--bcm2-text); }
+.bcm2-root .bcm2-people-tab[aria-selected="true"] {
+  background: var(--bcm2-seg-thumb);
+  box-shadow: var(--bcm2-shadow-thumb);
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-people-pop .bcm2-people-list {
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.bcm2-root .bcm2-people-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-height: 30px;
+  padding: 0 28px 0 var(--bcm2-sp-2);
+  position: relative;
+  border-radius: var(--bcm2-r-row);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-people-opt:hover { background: var(--bcm2-fill); }
+.bcm2-root .bcm2-people-opt[aria-selected="true"] { color: var(--bcm2-accent); font-weight: var(--bcm2-fw-medium); }
+/* 已选：行尾对勾 */
+.bcm2-root .bcm2-people-opt[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 5px;
+  height: 9px;
+  border: solid var(--bcm2-accent);
+  border-width: 0 1.6px 1.6px 0;
+  transform: translateY(-60%) rotate(45deg);
+}
+/* 分组项：从不 aria-selected，不画对勾，作略降权的展开入口 */
+.bcm2-root .bcm2-people-opt[data-group-id] {
+  color: var(--bcm2-text-2);
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-people-bot {
+
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-3);
+  font-size: 10px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 16px;
+}
+.bcm2-root .bcm2-people-count { margin-left: auto; color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); font-variant-numeric: tabular-nums; }
+.bcm2-root .bcm2-people-empty { padding: var(--bcm2-sp-3) var(--bcm2-sp-2); color: var(--bcm2-text-3); font-size: var(--bcm2-fs-item); text-align: center; }
+
+/* ---------- 窄档 <640：浮层与字段同宽，选项 / 页签 / 移除钮 ≥44 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-field.bcm2-people::before { min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-field.bcm2-people > input.bcm2-people-search { min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-people-chip { height: 30px; padding-right: 0; font-size: var(--bcm2-fs-item); }
+  /* 移除钮点击区 44：负外边距吃进胶囊上下留白，不撑高胶囊 */
+  .bcm2-root .bcm2-people-chip-x { width: var(--bcm2-hit-min); height: var(--bcm2-hit-min); margin: -7px -6px -7px -12px; }
+  .bcm2-root .bcm2-people-pop {
+    top: auto;
+    bottom: calc(100% + 6px);
+    right: 0;
+    width: auto;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: min(360px, 62dvh);
+    overflow: hidden;
+  }
+  .bcm2-root .bcm2-people-pop .bcm2-people-list { max-height: none; flex: 1 1 auto; min-height: 0; }
+
+  .bcm2-root .bcm2-people-tabs { padding: 0; }
+  .bcm2-root .bcm2-people-tab { height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-people-opt { min-height: var(--bcm2-hit-min); }
+}
+
+
+/* =====================================================================
+   0.0.7 / 0.0.8 —— 人员页（div.bcm2-people-page[data-view=people]）
+   DOM：dom-007.md §3 + dom-008.md §5（类名去重；本版新旧并存，样式只用新名）
+   画法：跟设置页「目录」同一套 iOS 分组列表——小灰标题在卡外，一块一卡，行间 0.5px 线。
+   注意：span.bcm2-people-row-groups 是行内「所在分组」文案，section.bcm2-people-groups 才是分组区。
+   选人弹层仍用 ul.bcm2-people-list（.bcm2-people-pop 下），不要和人员页名单混用。
+   确认框 0.0.7 起挂 .bcm2-layer > .bcm2-confirm，规则在 overlays.css，不再用人员页直属子选择器。
+   人员页未知行若后补 button[data-role=remove]，下面已按同行内操作钮预留。
+   ===================================================================== */
+.bcm2-root .bcm2-people-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-5);
+  min-width: 0;
+}
+.bcm2-root .bcm2-people-counts {
+  margin: 0;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-root .bcm2-people-missing,
+.bcm2-root .bcm2-people-form-error {
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+
+/* 新增人员：姓名 + 别名 + 按钮，一行排，窄档折行 */
+.bcm2-root .bcm2-people-add,
+.bcm2-root .bcm2-people-group-add,
+.bcm2-root .bcm2-people-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+}
+.bcm2-root .bcm2-people-page :is(
+  input.bcm2-people-new-name,
+  input.bcm2-people-new-aliases,
+  input.bcm2-people-name-input,
+  input.bcm2-people-aliases-input,
+  input.bcm2-people-group-new,
+  input.bcm2-people-group-rename,
+  select.bcm2-people-status
+) {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--bcm2-h-field);
+  margin: 0;
+  padding: 0 10px;
+  border: 0.5px solid var(--bcm2-field-border);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-field-bg);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+  transition: border-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-people-page :is(input, select)::placeholder { color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-people-page :is(input, select):focus,
+.bcm2-root .bcm2-people-page :is(input, select):focus-visible {
+  border-color: var(--bcm2-accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--bcm2-accent-soft);
+}
+.bcm2-root .bcm2-people-page :is(input, select):disabled {
+  opacity: var(--bcm2-disabled-opacity);
+  cursor: not-allowed;
+}
+.bcm2-root input.bcm2-people-new-name,
+.bcm2-root input.bcm2-people-name-input { flex: 1 1 140px; }
+.bcm2-root input.bcm2-people-new-aliases,
+.bcm2-root input.bcm2-people-aliases-input { flex: 1 1 180px; }
+.bcm2-root input.bcm2-people-group-new,
+.bcm2-root input.bcm2-people-group-rename { flex: 1 1 160px; }
+.bcm2-root .bcm2-people-add > .bcm2-people-form-error { flex: 1 1 100%; }
+
+.bcm2-root .bcm2-people-h {
+  margin: 0 0 var(--bcm2-sp-2);
+  padding: 0 var(--bcm2-sp-3);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  letter-spacing: 0.02em;
+  line-height: var(--bcm2-lh-tight);
+}
+
+/* 在用 / 已停用名单、分组列表、未识别列表：同一张白卡 */
+.bcm2-root .bcm2-people-page > ul.bcm2-people-page-list,
+.bcm2-root section.bcm2-people-groups > ul.bcm2-people-group-list,
+.bcm2-root section.bcm2-people-unrecognized > ul,
+.bcm2-root section.bcm2-people-inactive > ul.bcm2-people-page-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-people-page > ul.bcm2-people-page-list:empty,
+.bcm2-root section.bcm2-people-groups > ul.bcm2-people-group-list:empty,
+.bcm2-root section.bcm2-people-unrecognized > ul:empty {
+  padding: 0;
+  box-shadow: none;
+}
+
+/* ---------- 人员行 ---------- */
+.bcm2-root .bcm2-people-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--bcm2-sp-2);
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 6px 0;
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-root .bcm2-people-row + .bcm2-people-row,
+.bcm2-root .bcm2-people-group + .bcm2-people-group,
+.bcm2-root .bcm2-people-unknown + .bcm2-people-unknown {
+  box-shadow: inset 0 0.5px 0 var(--bcm2-line);
+}
+.bcm2-root .bcm2-people-name {
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.bcm2-root .bcm2-people-local {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-people-local::before { content: "（"; }
+.bcm2-root .bcm2-people-local::after { content: "）"; }
+.bcm2-root .bcm2-people-row > .bcm2-people-pending,
+.bcm2-root .bcm2-people-row > .bcm2-people-awaiting {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-tag);
+  font-size: 10px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-people-pending { background: var(--bcm2-orange-soft); color: var(--bcm2-orange); }
+.bcm2-root .bcm2-people-awaiting { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root .bcm2-people-row > .bcm2-people-aliases,
+.bcm2-root .bcm2-people-row > .bcm2-people-row-groups {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bcm2-root .bcm2-people-row > .bcm2-people-aliases:empty,
+.bcm2-root .bcm2-people-row > .bcm2-people-row-groups:empty {
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.bcm2-root .bcm2-people-row > .bcm2-people-status { margin-left: auto; width: auto; min-width: 5.5em; }
+.bcm2-root .bcm2-people-row > .bcm2-people-edit { flex: 1 1 220px; margin-right: auto; }
+/* 行内编辑 / 删除：克制的文字钮，删除不用悬停也能看出是危险操作 */
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="edit"],
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"],
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="members"],
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"],
+.bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"] {
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--bcm2-sp-2);
+  background: transparent;
+  color: var(--bcm2-text-2);
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="edit"]:hover,
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="members"]:hover {
+  background: var(--bcm2-fill);
+}
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"],
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"],
+.bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"] {
+  color: var(--bcm2-red);
+}
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"]:hover:not(:disabled),
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"]:hover:not(:disabled),
+.bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"]:hover:not(:disabled) {
+  background: var(--bcm2-red-soft);
+}
+/* 0.1.0：只读「删除」与其它禁用钮统一置灰，不再是淡红 */
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"]:disabled,
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"]:disabled,
+.bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"]:disabled {
+  color: var(--bcm2-text-2);
+  background: transparent;
+  opacity: var(--bcm2-disabled-opacity);
+  cursor: not-allowed;
+}
+.bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"]:disabled:hover,
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"]:disabled:hover,
+.bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"]:disabled:hover {
+  color: var(--bcm2-text-2);
+  background: transparent;
+}
+.bcm2-root .bcm2-people-row > .bcm2-failed {
+  flex: 1 1 100%;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-tight);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-people-row[data-state="saving"] { opacity: 0.6; }
+.bcm2-root .bcm2-people-row[data-state="failed"] { box-shadow: inset 3px 0 0 var(--bcm2-red); }
+.bcm2-root .bcm2-people-row[data-inactive="true"] > .bcm2-people-name { color: var(--bcm2-text-3); font-weight: var(--bcm2-fw-regular); }
+
+/* ---------- 分组 ---------- */
+.bcm2-root section.bcm2-people-groups { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-people-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--bcm2-sp-2);
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 6px 0;
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-root .bcm2-people-group-name {
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bcm2-root .bcm2-people-group-count {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="members"] { margin-left: auto; }
+.bcm2-root .bcm2-people-group[data-active="false"] > .bcm2-people-group-name { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-people-group > .bcm2-btn[data-role="members"][aria-expanded="true"] {
+  background: var(--bcm2-accent-soft);
+  color: var(--bcm2-accent);
+}
+.bcm2-root .bcm2-people-members {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-width: 0;
+  margin: 4px 0 var(--bcm2-sp-2);
+  padding: var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface-2);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-people-members > .bcm2-people-group-rename { flex: 1 1 100%; }
+.bcm2-root .bcm2-people-member-list {
+  flex: 1 1 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bcm2-root .bcm2-people-member-list > li { margin: 0; }
+.bcm2-root .bcm2-people-member {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  min-height: 32px;
+  padding: 0 2px;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-people-member > input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bcm2-accent);
+}
+.bcm2-root .bcm2-people-member > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-people-members > .bcm2-btn { flex: none; }
+
+/* ---------- 未识别人名 ---------- */
+.bcm2-root section.bcm2-people-unrecognized { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-people-unknown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--bcm2-sp-2);
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 6px 0;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-root .bcm2-people-unknown-count {
+  margin-left: auto;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- 已停用折叠 ---------- */
+.bcm2-root section.bcm2-people-inactive { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-people-fold {
+  display: flex;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  width: 100%;
+  min-height: 32px;
+  margin: 0 0 var(--bcm2-sp-2);
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-ctrl);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  text-align: left;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-people-fold::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.4px 1.4px 0;
+  transform: translateY(-1px) rotate(-45deg);
+  transition: transform var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-people-fold[aria-expanded="true"]::before { transform: translateY(-2px) rotate(45deg); }
+.bcm2-root .bcm2-people-fold:hover { background: var(--bcm2-fill); color: var(--bcm2-text); }
+.bcm2-root section.bcm2-people-inactive[data-open="true"] > .bcm2-people-fold { color: var(--bcm2-text); }
+
+
+/* ---------- 中档 640–1024：别名/分组可折到下一行，不裁切 ---------- */
+@container bcm2 (max-width: 1024px) and (min-width: 640px) {
+  .bcm2-root .bcm2-people-row > .bcm2-people-aliases:not(:empty),
+  .bcm2-root .bcm2-people-row > .bcm2-people-row-groups:not(:empty) {
+    flex: 1 1 calc(50% - var(--bcm2-sp-2));
+  }
+}
+
+/* ---------- 窄档 <640：点击区 ≥44，人员页不被裁切，不靠悬停 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-people-page { gap: var(--bcm2-sp-4); }
+  .bcm2-root .bcm2-people-page :is(
+    input.bcm2-people-new-name,
+    input.bcm2-people-new-aliases,
+    input.bcm2-people-name-input,
+    input.bcm2-people-aliases-input,
+    input.bcm2-people-group-new,
+    input.bcm2-people-group-rename,
+    select.bcm2-people-status
+  ) {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-people-add > .bcm2-btn,
+  .bcm2-root .bcm2-people-group-add > .bcm2-btn,
+  .bcm2-root .bcm2-people-edit > .bcm2-btn,
+  .bcm2-root .bcm2-people-members > .bcm2-btn,
+  .bcm2-root .bcm2-people-row > .bcm2-btn,
+  .bcm2-root .bcm2-people-group > .bcm2-btn,
+  .bcm2-root .bcm2-people-unknown > .bcm2-btn[data-role="remove"],
+  .bcm2-root .bcm2-people-row > .bcm2-btn[data-role="edit"],
+  .bcm2-root .bcm2-people-row > .bcm2-btn[data-role="delete"],
+  .bcm2-root .bcm2-people-group > .bcm2-btn[data-role="members"],
+  .bcm2-root .bcm2-people-group > .bcm2-btn[data-role="delete-group"] {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+  .bcm2-root .bcm2-people-row,
+  .bcm2-root .bcm2-people-group,
+  .bcm2-root .bcm2-people-unknown {
+    min-height: var(--bcm2-hit-min);
+    padding: var(--bcm2-sp-2) 0;
+  }
+  /* 姓名一行；别名、分组各自占一行，避免被裁切 */
+  .bcm2-root .bcm2-people-name,
+  .bcm2-root .bcm2-people-local,
+  .bcm2-root .bcm2-people-row > .bcm2-people-aliases:not(:empty),
+  .bcm2-root .bcm2-people-row > .bcm2-people-row-groups:not(:empty),
+  .bcm2-root .bcm2-people-group-name {
+    flex: 1 1 100%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    overflow-wrap: anywhere;
+  }
+  .bcm2-root .bcm2-people-row > .bcm2-people-status {
+    margin-left: 0;
+    flex: 1 1 auto;
+    min-width: 6em;
+  }
+  .bcm2-root .bcm2-people-fold {
+    min-height: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-people-member {
+    min-height: var(--bcm2-hit-min);
+  }
+  /* 复选框外观仍 16，点击盒 44：用透明边扩，不藏 */
+  .bcm2-root .bcm2-people-member > input[type="checkbox"] {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    margin-inline: calc((16px - var(--bcm2-hit-min)) / 2);
+    accent-color: var(--bcm2-accent);
+  }
+  .bcm2-root .bcm2-people-unknown-count { margin-left: 0; }
+}

@@ -1,39 +1,96 @@
 # BigCaseManager3
 
-BigCaseManager3 is an Obsidian plugin for managing projects, tasks, owners, and schedules in your vault. Filter unfinished tasks by owner, track deadlines in the calendar, and import or export your records with Excel.
+[English](#english) | [中文](#中文)
 
-## Installation
+## English
 
-**From Obsidian:** Once the plugin is available for installation in the community directory, open **Settings → Community plugins → Browse**, search for **BigCaseManager3**, then select **Install** and **Enable**.
+BigCaseManager3 is an Obsidian plugin for managing projects, tasks, owners, and schedules inside your vault. It offers an open-items list, a "Today" view, a calendar, routine and daily-task pages, a people page, and Excel import/export. Records are stored as table files inside your own vault.
 
-**Manual installation:**
+> The plugin's user interface is currently in Chinese.
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [GitHub Releases page](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest). Use all three files from the same release.
-2. Put the files in `<vault>/.obsidian/plugins/bigcase-manager-three/`. If you use a custom Obsidian configuration folder, use that folder instead of `.obsidian`.
-3. Reload Obsidian, then enable **BigCaseManager3** in **Settings → Community plugins**.
+### Features
 
-## Usage
+- Track projects, tasks, owners, and due dates; filter open items by owner.
+- Follow up on deadlines in a calendar and a "Today" view.
+- Routine and daily-task pages.
+- Import and export your own records as Excel (`.xlsx`) files. Excel actions are always started by you.
+- Undo the most recent change.
 
-1. Open the command palette and run **打开 BigCaseManager3** (Open BigCaseManager3).
-2. In a new vault, the task and people lists start empty. Follow the prompt to designate the current device for writing, then add your records.
-3. In **未完事项** (Unfinished items), click an owner's name to filter the list. Use the calendar to follow deadlines, or open the Excel view to import or export records.
+### Getting started
 
-## Data and license
+1. Enable the plugin, then run the command **打开 BigCaseManager3** ("Open BigCaseManager3", command palette) or click the ribbon icon.
+2. Follow the on-screen prompt to make the current device the write device before editing records.
+3. Add your own records.
 
-The plugin works locally and stores your records in your vault. It does not require an account or an external service. Excel import and export are started by the user.
+### Data, network, and permissions
 
-The public release contains the compiled plugin, styles, and manifest. The source code is kept private for review by Obsidian. Anyone may download, install, and use the release under the terms in [LICENSE](LICENSE).
+- Everything runs locally. The plugin makes **no network requests**, needs **no account or login**, has **no telemetry**, and shows no ads.
+- Records are read from and written to files inside the current vault (under `99-System/bigcase/`, plus helper folders next to it for safe-write logs and undo snapshots). The plugin does not access files outside the vault.
+- Small UI preferences are kept in Obsidian's local storage; device settings are kept in the plugin's `data.json`.
+- To avoid two builds writing the same records, the plugin reads the vault's `.obsidian/community-plugins.json` and, if present, the settings of an older internal build of this plugin (id `bigcase-manager-3`), and refuses to write while both are enabled.
+- The plugin is not desktop-only, but the first-run vault-path check uses a desktop-only API when it is available.
 
-## 中文说明
+### Build from source
 
-在 Obsidian 笔记库中管理大事项、待办、日程和负责人。可以按负责人查看未完事项，在日历中跟进截止日期，并通过 Excel 导入或导出自己的记录。
+Requirements: Node.js 20+ and [pnpm](https://pnpm.io) (the project pins `pnpm@11.25.0` in `package.json`; with Corepack enabled it is picked up automatically).
 
-## 开始使用
+```sh
+pnpm install --frozen-lockfile
+pnpm run build        # writes dist/main.js, dist/styles.css, dist/manifest.json
+pnpm test             # unit and compatibility tests (all use fake data)
+pnpm run check        # typecheck + layer-boundary check + tests
+```
 
-启用插件后，从 Obsidian 命令面板选择「打开 BigCaseManager3」。在新笔记库中，事项和人员列表为空。根据页面提示将当前设备设为写入设备，再添加自己的记录。
+To try it, copy `dist/main.js`, `dist/styles.css`, and `dist/manifest.json` into `<your vault>/.obsidian/plugins/bigcase-manager-three/`, then enable the plugin.
 
-## 数据和权限
+Released builds contain `main.js` produced by `esbuild` (minified) from this source. The bundled third-party libraries are React, React DOM, and Scheduler (MIT); their notices are included at the end of `main.js`.
 
-公开安装包仅包含程序、样式和插件清单。业务记录保存在当前用户的笔记库内。此版本在本地工作，无需登录外部服务。若当前库已经存有兼容的 BigCaseManager 数据，插件会使用库内已有记录。Excel 导入和导出由用户主动发起。
+### License
 
-任何个人或组织均可下载、安装和使用公开发行版。源码由维护方私下维护，供 Obsidian 官方审核。使用条款见 LICENSE。
+MIT. See [LICENSE](LICENSE).
+
+## 中文
+
+BigCaseManager3 是一个 Obsidian 插件，用来在笔记库里管理项目、待办、日程和负责人。提供未完事项、「今天」、日历、例行、日常和人员等页面，并支持 Excel 导入导出。记录以表格文件的形式保存在你自己的笔记库中。
+
+> 插件界面目前为中文。
+
+### 功能
+
+- 管理项目、待办、负责人和截止日期，可按负责人筛选未完事项。
+- 在日历和「今天」页面跟进截止日期。
+- 例行事项与日常事项页面。
+- 导入、导出自己的记录（Excel `.xlsx`），导入导出均由你主动发起。
+- 可撤销最近一次修改。
+
+### 开始使用
+
+1. 启用插件后，在命令面板选择「打开 BigCaseManager3」，或点击侧边栏图标。
+2. 按页面提示，先把当前设备设为写入设备，再编辑记录。
+3. 添加自己的记录。
+
+### 数据、网络与权限
+
+- 全部在本地运行：**不联网**、**无需账号登录**、**无遥测**、无广告。
+- 记录读写于当前笔记库内的文件（`99-System/bigcase/`，以及与之并列的安全写入日志、撤销快照目录），不访问笔记库以外的文件。
+- 界面偏好保存在 Obsidian 本地存储，设备设置保存在插件自己的 `data.json`。
+- 为避免两个版本同时写同一份记录，插件会读取库内 `.obsidian/community-plugins.json`，以及（若存在）本插件早期内部版本（id 为 `bigcase-manager-3`）的设置；两个版本同时启用时拒绝写入。
+
+### 从源码构建
+
+需要 Node.js 20+ 和 [pnpm](https://pnpm.io)（`package.json` 固定了 `pnpm@11.25.0`，启用 Corepack 后会自动使用）。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build        # 生成 dist/main.js、dist/styles.css、dist/manifest.json
+pnpm test             # 单元与兼容性测试（均使用虚构数据）
+pnpm run check        # 类型检查 + 分层检查 + 测试
+```
+
+试用时，把 `dist/` 下三个文件复制到 `<你的笔记库>/.obsidian/plugins/bigcase-manager-three/` 后启用即可。
+
+发布的 `main.js` 由 `esbuild` 从本仓库源码压缩打包而成。内置的第三方库为 React、React DOM、Scheduler（MIT），其许可声明附在 `main.js` 末尾。
+
+### 许可
+
+MIT，见 [LICENSE](LICENSE)。

@@ -1,0 +1,399 @@
+/* =====================================================================
+   BigCaseManager2 · settings.css（0.0.1）—— 插件内设置视图
+   DOM：SettingsView.tsx（dom-001.md 尚未单列此节，以真实组件为准）
+     section.bcm2-settings-view
+       > div.bcm2-settings-head > button.bcm2-btn[data-role=back]「返回」
+       > nav.bcm2-settings-tabs[role=tablist]
+           > button.bcm2-settings-tab[role=tab][data-tab][aria-selected][disabled?]
+               0.0.8 起「数据检查」已启用，不再带 span.bcm2-later
+       > section.bcm2-settings-panel[data-tab=general] > div.bcm2-settings
+       > section.bcm2-settings-panel[data-tab=check] > div.bcm2-check
+   页签：分段控件（浅灰轨道 + 选中白底轻阴影）。暗色只走 tokens 变量。
+   ===================================================================== */
+
+/* ---------- 视图骨架 ---------- */
+.bcm2-root .bcm2-settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+  width: 100%;
+  min-width: 0;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.bcm2-root .bcm2-settings-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+}
+
+/* ---------- 页签：胶囊分段 ---------- */
+.bcm2-root .bcm2-settings-tabs {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--bcm2-h-ctrl);
+  padding: 2px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-seg-track);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bcm2-root .bcm2-settings-tabs::-webkit-scrollbar { width: 0; height: 0; }
+
+.bcm2-root .bcm2-settings-tab {
+  display: inline-flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: calc(var(--bcm2-h-ctrl) - 4px);
+  margin: 0;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease), opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-settings-tab:hover { color: var(--bcm2-text); }
+.bcm2-root .bcm2-settings-tab[aria-selected="true"] {
+  background: var(--bcm2-seg-thumb);
+  box-shadow: var(--bcm2-shadow-thumb);
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+  opacity: 1;
+}
+.bcm2-root .bcm2-settings-tab:disabled {
+  opacity: var(--bcm2-disabled-opacity);
+  cursor: not-allowed;
+}
+.bcm2-root .bcm2-settings-tab:disabled:hover {
+  color: var(--bcm2-text-2);
+  background: transparent;
+  box-shadow: none;
+}
+.bcm2-root .bcm2-later {
+  display: block;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-regular);
+  letter-spacing: 0;
+  line-height: var(--bcm2-lh-tight);
+}
+
+/* ---------- 面板：挂原生设置块 div.bcm2-settings ---------- */
+.bcm2-root .bcm2-settings-panel {
+  min-width: 0;
+}
+.bcm2-root .bcm2-settings-panel > .bcm2-settings {
+  margin: 0;
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+
+/* ---------- 中档：页签保持一行分段，间距略收 ---------- */
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-settings-view { max-width: none; }
+  .bcm2-root .bcm2-settings-tab { padding: 4px 8px; }
+}
+
+/* ---------- 窄档：点击区 ≥44，页签可两行小字但不撑出横向滚动 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-settings-view { gap: var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-settings-tabs {
+    min-height: var(--bcm2-hit-min);
+    padding: 2px;
+  }
+  .bcm2-root .bcm2-settings-tab {
+    min-width: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    padding: var(--bcm2-sp-1) var(--bcm2-sp-2);
+  }
+  .bcm2-root .bcm2-settings label:has(> input[name="bcm2-source"]) {
+    min-height: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-4);
+  }
+  /* 点击盒 44，外观仍是 16px 圆圈（与桌面单选同一视觉尺寸） */
+  .bcm2-root .bcm2-settings input[name="bcm2-source"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    flex: none;
+    margin: 0;
+    margin-inline: calc((16px - var(--bcm2-hit-min)) / 2);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 16px 16px;
+    background-image: radial-gradient(
+      circle,
+      transparent 5px,
+      var(--bcm2-line-strong) 5px,
+      var(--bcm2-line-strong) 6.5px,
+      transparent 7px
+    );
+  }
+  .bcm2-root .bcm2-settings input[name="bcm2-source"]:checked {
+    background-image: radial-gradient(
+      circle,
+      var(--bcm2-accent) 3.5px,
+      transparent 4px,
+      transparent 5px,
+      var(--bcm2-accent) 5px,
+      var(--bcm2-accent) 6.5px,
+      transparent 7px
+    );
+  }
+  .bcm2-root .bcm2-settings .bcm2-sandbox-create {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn {
+    flex: 1 1 0;
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-settings > .bcm2-layer > .bcm2-confirm[data-kind="official-rw"] > .bcm2-btn[data-role="confirm"] {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+}
+
+/* =====================================================================
+   0.0.2 —— 「目录」页签 CatalogView.tsx @2fa9e37
+   div.bcm2-folders > p.bcm2-folder-msg?
+     > section.bcm2-folder-block[data-kind=primary|secondary|names]
+         > h3.bcm2-folder-head
+         > ul.bcm2-folder-list > li.bcm2-folder-row[data-kind=primary|secondary|abbr|case]
+         （二级：div.bcm2-folder-sub[data-parent] > h4.bcm2-folder-subhead + ul + 新建）
+         > span.bcm2-new | button.bcm2-new-trigger[data-role=new-option]
+   iOS 分组列表：块标题小灰字在卡外，一块一卡，行间 0.5px 分隔线；改名 / 新建在行内展开。
+   ===================================================================== */
+.bcm2-root .bcm2-folders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-5);
+  min-width: 0;
+}
+.bcm2-root .bcm2-folder-msg {
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-folder-block { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-folder-head {
+  margin: 0 0 var(--bcm2-sp-2);
+  padding: 0 var(--bcm2-sp-3);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  letter-spacing: 0.02em;
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-root .bcm2-folder-sub { display: flex; flex-direction: column; min-width: 0; }
+.bcm2-root .bcm2-folder-sub + .bcm2-folder-sub { margin-top: var(--bcm2-sp-4); }
+.bcm2-root .bcm2-folder-subhead {
+  margin: 0 0 6px;
+  padding: 0 var(--bcm2-sp-3);
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-item);
+  font-weight: var(--bcm2-fw-medium);
+  line-height: var(--bcm2-lh-tight);
+}
+
+.bcm2-root .bcm2-folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-folder-list:empty { padding: 0; box-shadow: none; }
+
+/* 行：名称弹性；计数、操作靠右，纵向居中 */
+.bcm2-root .bcm2-folder-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--bcm2-sp-3);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  margin: 0;
+  padding: 4px 0;
+  font-size: var(--bcm2-fs-item);
+}
+.bcm2-root .bcm2-folder-row + .bcm2-folder-row { box-shadow: inset 0 0.5px 0 var(--bcm2-line); }
+.bcm2-root .bcm2-folder-row[data-kind="primary"] { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.bcm2-root .bcm2-folder-row:is([data-kind="abbr"], [data-kind="case"]) { grid-template-columns: 48px minmax(0, 1fr) auto auto; }
+.bcm2-root .bcm2-folder-row > .bcm2-bar { height: 18px; }
+.bcm2-root .bcm2-folder-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-folder-row[data-kind="primary"] > .bcm2-folder-name,
+.bcm2-root .bcm2-folder-row[data-kind="case"] > .bcm2-folder-name { font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-folder-code {
+  color: var(--bcm2-text-4);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-hint) / 1 var(--bcm2-font-mono);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-folder-row[data-kind="primary"] > .bcm2-folder-counts { grid-column: 4; }
+
+/* 计数：未完成 · 已完成 · 已取消，逐级变淡；等宽数字 */
+.bcm2-root .bcm2-folder-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+  min-width: 0;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-folder-counts > [data-count="open"] { color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-folder-counts > [data-count="cancelled"] { color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-folder-counts > [data-count]:not(:last-child)::after {
+  content: "·";
+  margin-left: 6px;
+  color: var(--bcm2-text-4);
+}
+
+/* 简称 / 大事项标记：大事项灰底深字，简称蓝灰（与回收站类型标签同一语言） */
+.bcm2-root .bcm2-folder-row > .bcm2-tag { justify-self: start; }
+.bcm2-root .bcm2-folder-row > .bcm2-tag[data-kind="case"] { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+.bcm2-root .bcm2-folder-row > .bcm2-tag[data-kind="abbr"] { background: var(--bcm2-pending-soft); color: var(--bcm2-pending-ink); }
+
+.bcm2-root .bcm2-folder-row > .bcm2-actions { min-width: 0; justify-self: end; }
+
+/* 未分二级：只读占位行，没有 .bcm2-actions。名字用次要色+斜体弱化；
+   右侧仍留出与操作列同宽的空列，计数与邻行对齐，不像缺了按钮。不用 display:none。 */
+.bcm2-root .bcm2-folder-row[data-kind="secondary"][data-unassigned="true"] {
+  grid-template-columns: minmax(0, 1fr) auto calc(var(--bcm2-w-rowact) * 2);
+}
+.bcm2-root .bcm2-folder-row[data-kind="secondary"][data-unassigned="true"] > .bcm2-folder-name {
+  color: var(--bcm2-text-3);
+  font-style: italic;
+  font-weight: var(--bcm2-fw-regular);
+}
+/* 不能删（还有未完成）：按钮已 disabled + title；这里只让它更淡，不藏 */
+.bcm2-root .bcm2-folder-row .bcm2-icon[data-role="delete"]:disabled { opacity: 0.3; }
+
+/* 行内改名 / 新建：输入框 + 确定 + 取消 */
+.bcm2-root .bcm2-folders .bcm2-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.bcm2-root .bcm2-folders .bcm2-new > :is(input, select) {
+  flex: 1 1 160px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--bcm2-h-field-sm);
+  margin: 0;
+  padding: 0 10px;
+  border: 0.5px solid var(--bcm2-field-border);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-field-bg);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+}
+.bcm2-root .bcm2-folders .bcm2-new > select { flex: 0 1 120px; }
+.bcm2-root .bcm2-folders .bcm2-new > :is(input, select):focus {
+  border-color: var(--bcm2-accent);
+  box-shadow: 0 0 0 3px var(--bcm2-focus);
+  outline: 0;
+}
+.bcm2-root .bcm2-folders .bcm2-new > button { height: var(--bcm2-h-field-sm); padding: 0 var(--bcm2-sp-3); }
+.bcm2-root .bcm2-folder-row > .bcm2-new { grid-column: 1 / 2; }
+.bcm2-root .bcm2-folder-row:is([data-kind="abbr"], [data-kind="case"]) > .bcm2-new { grid-column: 2 / 3; }
+/* 块尾 / 组尾的新建：卡片下方，与卡内文字同一左边线 */
+.bcm2-root :is(.bcm2-folder-block, .bcm2-folder-sub) > .bcm2-new,
+.bcm2-root :is(.bcm2-folder-block, .bcm2-folder-sub) > .bcm2-new-trigger { margin: var(--bcm2-sp-2) 0 0 var(--bcm2-sp-3); }
+.bcm2-root :is(.bcm2-folder-block, .bcm2-folder-sub) > .bcm2-new-trigger {
+  align-self: flex-start;
+  height: var(--bcm2-h-field-sm);
+}
+.bcm2-root .bcm2-folder-block > .bcm2-new-trigger + .bcm2-new-trigger,
+.bcm2-root .bcm2-folder-block > .bcm2-new + .bcm2-new-trigger,
+.bcm2-root .bcm2-folder-block > .bcm2-new-trigger + .bcm2-new { margin-top: 6px; }
+
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-folders { gap: var(--bcm2-sp-4); }
+}
+
+/* 窄档：计数换到名称下一行；操作钮 44 常显；新建 / 改名控件 44 高 */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-folder-row,
+  .bcm2-root .bcm2-folder-row[data-kind="primary"],
+  .bcm2-root .bcm2-folder-row:is([data-kind="abbr"], [data-kind="case"]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "lead name act"
+      "lead counts act";
+    row-gap: 2px;
+    min-height: var(--bcm2-hit-min);
+    padding: var(--bcm2-sp-2) 0;
+  }
+  .bcm2-root .bcm2-folder-row:is([data-kind="abbr"], [data-kind="case"]) { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .bcm2-root .bcm2-folder-row[data-kind="secondary"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name act"
+      "counts act";
+  }
+  .bcm2-root .bcm2-folder-row[data-kind="secondary"][data-unassigned="true"] {
+    grid-template-columns: minmax(0, 1fr) calc(var(--bcm2-hit-min) * 2 + 2px);
+  }
+  .bcm2-root .bcm2-folder-row[data-kind="primary"] {
+    grid-template-areas:
+      "lead name code"
+      "lead counts counts";
+  }
+  .bcm2-root .bcm2-folder-row > :is(.bcm2-bar, .bcm2-tag) { grid-area: lead; align-self: center; }
+  .bcm2-root .bcm2-folder-row > :is(.bcm2-folder-name, .bcm2-new) { grid-area: name; }
+  .bcm2-root .bcm2-folder-code { grid-area: code; }
+  .bcm2-root .bcm2-folder-row > .bcm2-folder-counts,
+  .bcm2-root .bcm2-folder-row[data-kind="primary"] > .bcm2-folder-counts { grid-area: counts; justify-content: flex-start; white-space: normal; }
+  .bcm2-root .bcm2-folder-row > .bcm2-actions { grid-area: act; min-width: calc(var(--bcm2-hit-min) * 2 + 2px); }
+  .bcm2-root .bcm2-folders .bcm2-new > :is(input, select),
+  .bcm2-root .bcm2-folders .bcm2-new > button,
+  .bcm2-root :is(.bcm2-folder-block, .bcm2-folder-sub) > .bcm2-new-trigger {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-folders .bcm2-new > :is(input, select) { flex: 1 1 100%; }
+}

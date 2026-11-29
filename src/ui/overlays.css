@@ -1,0 +1,211 @@
+/* BigCaseManager2 · L0 overlays：确认 / 撤销选状态 / popover / toast / a11y。依赖 tokens.css 与 components.css。 */
+/* ---------- 确认框（行内：在行/组头下方展开；挂 .bcm2-layer 时按锚点浮起） ---------- */
+.bcm2-root .bcm2-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  box-sizing: border-box;
+  margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-2);
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-pop);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-confirm > p { flex: 1 1 240px; min-width: 0; margin: 0; line-height: var(--bcm2-lh-body); color: var(--bcm2-text-2); overflow-wrap: anywhere; }
+.bcm2-root .bcm2-confirm > p:first-of-type { color: var(--bcm2-text); }
+.bcm2-root .bcm2-confirm > p > b { font-weight: var(--bcm2-fw-title); }
+.bcm2-root .bcm2-confirm > p + p { flex-basis: 100%; order: 1; color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); }
+.bcm2-root .bcm2-confirm > button { order: 0; }
+.bcm2-root .bcm2-confirm[data-kind="item"],
+.bcm2-root .bcm2-confirm[data-kind="case"],
+.bcm2-root .bcm2-confirm[data-kind="delete"],
+.bcm2-root .bcm2-confirm[data-kind="delete-group"] { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-red); }
+.bcm2-root .bcm2-confirm[data-kind="deactivate"] { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-orange); }
+.bcm2-root .bcm2-confirm[data-kind="repair"],
+.bcm2-root .bcm2-confirm[data-kind="upgrade"] { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-accent); }
+/* 切到正式数据（可写）：危险色但克制，浅红底 + 左侧淡红条，不用实心红 */
+.bcm2-root .bcm2-confirm[data-kind="official-rw"][data-danger="true"] {
+  background: color-mix(in srgb, var(--bcm2-red) 6%, var(--bcm2-surface));
+  box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 color-mix(in srgb, var(--bcm2-red) 65%, transparent);
+}
+.bcm2-root .bcm2-confirm[data-kind="official-rw"][data-step="2"] {
+  background: color-mix(in srgb, var(--bcm2-red) 9%, var(--bcm2-surface));
+}
+.bcm2-root .bcm2-layer > .bcm2-confirm,
+.bcm2-root .bcm2-layer > .bcm2-restore-pick,
+.bcm2-root .bcm2-layer > .bcm2-pop {
+  position: absolute;
+  left: var(--bcm2-anchor-x, var(--bcm2-sp-4));
+  top: var(--bcm2-anchor-y, var(--bcm2-sp-4));
+  width: max-content;
+  max-width: min(420px, calc(100cqw - 2 * var(--bcm2-sp-4)));
+  margin: 0;
+  z-index: var(--bcm2-z-confirm);
+}
+
+/* ---------- 撤销选原状态 ---------- */
+.bcm2-root .bcm2-restore-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  padding: var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-restore-pick > p { flex-basis: 100%; margin: 0 0 2px; color: var(--bcm2-text-2); font-size: var(--bcm2-fs-hint); }
+
+/* ---------- 通用弹层（cascade-picker 下拉等），菜单照 macOS ---------- */
+.bcm2-root .bcm2-pop {
+  box-sizing: border-box;
+  max-height: var(--bcm2-pop-max-h, 280px);
+  overflow: auto;
+  padding: var(--bcm2-sp-1);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  font-size: var(--bcm2-fs-item);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+
+/* ---------- 提示条 toast：根内底部居中 ---------- */
+.bcm2-root .bcm2-toast {
+  position: absolute;
+  left: 50cqw;
+  bottom: var(--bcm2-sp-5);
+  z-index: var(--bcm2-z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-3);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100cqw - 2 * var(--bcm2-sp-4));
+  min-height: 36px;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-4);
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-tip-bg);
+  box-shadow: var(--bcm2-shadow-pop);
+  color: var(--bcm2-tip-ink);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+  transform: translateX(-50%);
+  animation: bcm2-toast-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-toast[data-kind="error"] { box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-red); }
+.bcm2-root .bcm2-toast > .bcm2-toast-undo { color: var(--bcm2-tip-link); font-size: var(--bcm2-fs-item); }
+
+/* ---------- 焦点环（统一） ---------- */
+.bcm2-root :is(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--bcm2-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- 只给读屏：sr-only（裁剪法，允许） ---------- */
+.bcm2-root .bcm2-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 空状态 ---------- */
+.bcm2-root .bcm2-empty {
+  margin: var(--bcm2-sp-7) auto;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-body);
+  text-align: center;
+}
+
+@keyframes bcm2-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes bcm2-toast-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes bcm2-leave { to { opacity: 0; transform: translateX(8px); } }
+
+/* ===== 0.0.1 单 2 ===== */
+/* 提示条「撤销」：浅蓝文字钮，和正文之间一条细竖线 */
+.bcm2-root .bcm2-toast > .bcm2-toast-undo {
+  position: relative;
+  margin-left: var(--bcm2-sp-1);
+  padding: 2px var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-pill);
+  font-weight: var(--bcm2-fw-title);
+}
+.bcm2-root .bcm2-toast > .bcm2-toast-undo::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--bcm2-sp-2));
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  background: var(--bcm2-tip-ink);
+  opacity: 0.25;
+  transform: translateY(-50%);
+}
+.bcm2-root .bcm2-toast > .bcm2-toast-undo:hover { background: var(--bcm2-fill-2); text-decoration: none; }
+/* 3 秒自关的出场：B 在移除前 --bcm2-dur-pop 设 data-state="leaving"（未设则直接移除，无出场） */
+.bcm2-root .bcm2-toast[data-state="leaving"] { animation: bcm2-toast-out var(--bcm2-dur-pop) var(--bcm2-ease) forwards; }
+@keyframes bcm2-toast-out { from { opacity: 1; transform: translateX(-50%); } to { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* 撤销选原状态：单 2 放在 .bcm2-row-wrap 里、行下方（行内卡片，与确认框同缩进） */
+.bcm2-root .bcm2-row-wrap > .bcm2-restore-pick {
+  margin: var(--bcm2-sp-1) 0 var(--bcm2-sp-2) calc(var(--bcm2-w-check) + var(--bcm2-flow-gap, 12px));
+  background: var(--bcm2-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--bcm2-shadow-pop), inset 3px 0 0 var(--bcm2-accent);
+}
+.bcm2-root .bcm2-restore-pick > button[data-value] { padding: 0 var(--bcm2-sp-3); }
+.bcm2-root .bcm2-restore-pick > .bcm2-restore-cancel {
+  margin-left: auto;
+  background: transparent;
+  color: var(--bcm2-text-3);
+  font-weight: var(--bcm2-fw-regular);
+}
+.bcm2-root .bcm2-restore-pick > .bcm2-restore-cancel:hover { background: var(--bcm2-fill); color: var(--bcm2-text); }
+
+/* ===== 0.0.1 单 5：手机点击区 —— 提示条「撤销」、确认框、撤销选状态 ===== */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-toast { min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-toast > .bcm2-toast-undo {
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+  .bcm2-root .bcm2-confirm > button,
+  .bcm2-root .bcm2-restore-pick > button {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  /* 0.0.8：人员页确认框挂 .bcm2-layer 后，窄档整宽、说明不溢出、按钮并排在文案下 */
+  .bcm2-root .bcm2-layer > .bcm2-confirm:not([aria-modal="true"]) {
+    left: var(--bcm2-page-pad);
+    width: calc(100cqw - 2 * var(--bcm2-page-pad));
+    max-width: calc(100cqw - 2 * var(--bcm2-page-pad));
+    overflow: hidden;
+  }
+  .bcm2-root .bcm2-layer > .bcm2-confirm:not([aria-modal="true"]) > p {
+    flex: 1 1 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    order: 0;
+  }
+  .bcm2-root .bcm2-layer > .bcm2-confirm:not([aria-modal="true"]) > button {
+    flex: 1 1 0;
+    order: 1;
+  }
+}

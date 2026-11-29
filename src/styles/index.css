@@ -1,0 +1,25 @@
+/* BigCaseManager2 样式入口（0.0.1；0.0.2 加 row-menu；0.0.3 加 today；0.0.4 加 calendar；0.0.5 加 shared/pages、people、routine、daily；0.0.6 加 excel；0.0.7 加 xlsx；0.0.8 加 check、lazy、pending）。构建时按此顺序合并成 styles.css：
+   变量 → 共用原子 → 壳 → 设置页 → 各视图。后加视图只追加一行。 */
+@import "./tokens.css";
+@import "../ui/components.css";
+@import "../ui/overlays.css";
+@import "../app/app.css";
+@import "../app/settings.css";
+@import "../views/flow/flow.css";
+@import "../views/flow/form-new.css";
+@import "../views/flow/inline-edit.css";
+@import "../views/flow/row-menu.css";
+@import "../views/trash/trash.css";
+@import "../views/today/today.css";
+@import "../views/calendar/calendar.css";
+@import "../views/shared/pages.css";
+@import "../views/shared/people.css";
+@import "../views/routine/routine.css";
+@import "../views/daily/daily.css";
+@import "../views/settings/settings.css";
+@import "../views/excel/excel.css";
+@import "../views/xlsx/xlsx.css";
+@import "../views/check/check.css";
+@import "../views/shared/lazy.css";
+@import "../views/shared/pending.css";
+@import "./v3-polish.css";

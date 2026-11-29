@@ -1,0 +1,170 @@
+[
+  {
+    "spec": {
+      "view": "flow",
+      "primary": null,
+      "priority": false,
+      "who": "all",
+      "status": "open"
+    },
+    "ids": [
+      "recI2",
+      "recI3",
+      "recI1",
+      "recI4",
+      "recI9",
+      "recI11"
+    ],
+    "count": 6,
+    "groups": [
+      {
+        "recordId": "recI2",
+        "primary": "工作",
+        "secondary": "甲公司事项",
+        "caseId": "recC1"
+      },
+      {
+        "recordId": "recI3",
+        "primary": "工作",
+        "secondary": "乙公司",
+        "caseId": null
+      },
+      {
+        "recordId": "recI1",
+        "primary": "工作",
+        "secondary": "甲公司事项",
+        "caseId": "recC1"
+      },
+      {
+        "recordId": "recI4",
+        "primary": "工作",
+        "secondary": "重点",
+        "caseId": "recC2"
+      },
+      {
+        "recordId": "recI9",
+        "primary": "个人",
+        "secondary": "家务",
+        "caseId": "recC3"
+      },
+      {
+        "recordId": "recI11",
+        "primary": "工作",
+        "secondary": "乙公司",
+        "caseId": null
+      }
+    ]
+  },
+  {
+    "spec": {
+      "view": "flow",
+      "primary": null,
+      "priority": false,
+      "who": "mine",
+      "status": "open"
+    },
+    "ids": [
+      "recI3",
+      "recI1",
+      "recI4",
+      "recI11"
+    ],
+    "count": 4,
+    "groups": [
+      {
+        "recordId": "recI3",
+        "primary": "工作",
+        "secondary": "乙公司",
+        "caseId": null
+      },
+      {
+        "recordId": "recI1",
+        "primary": "工作",
+        "secondary": "甲公司事项",
+        "caseId": "recC1"
+      },
+      {
+        "recordId": "recI4",
+        "primary": "工作",
+        "secondary": "重点",
+        "caseId": "recC2"
+      },
+      {
+        "recordId": "recI11",
+        "primary": "工作",
+        "secondary": "乙公司",
+        "caseId": null
+      }
+    ]
+  },
+  {
+    "spec": {
+      "view": "flow",
+      "primary": null,
+      "priority": false,
+      "who": "others",
+      "status": "open"
+    },
+    "ids": [
+      "recI2",
+      "recI9"
+    ],
+    "count": 2,
+    "groups": [
+      {
+        "recordId": "recI2",
+        "primary": "工作",
+        "secondary": "甲公司事项",
+        "caseId": "recC1"
+      },
+      {
+        "recordId": "recI9",
+        "primary": "个人",
+        "secondary": "家务",
+        "caseId": "recC3"
+      }
+    ]
+  },
+  {
+    "spec": {
+      "view": "flow",
+      "primary": "个人",
+      "priority": false,
+      "who": "all",
+      "status": "open"
+    },
+    "ids": [
+      "recI9"
+    ],
+    "count": 1,
+    "groups": [
+      {
+        "recordId": "recI9",
+        "primary": "个人",
+        "secondary": "家务",
+        "caseId": "recC3"
+      }
+    ]
+  },
+  {
+    "spec": {
+      "view": "flow",
+      "primary": null,
+      "priority": true,
+      "who": "all",
+      "status": "open"
+    },
+    "ids": [
+      "recI4"
+    ],
+    "count": 1,
+    "groups": [
+      {
+        "recordId": "recI4",
+        "primary": "工作",
+        "secondary": "重点",
+        "caseId": "recC2"
+      }
+    ]
+  }
+]

@@ -1,0 +1,382 @@
+/* =====================================================================
+   BigCaseManager2 · routine.css（0.0.5）—— 例行页：周期浮层 · 动作字段 · 例行表单 · 组卡里的动作行
+   DOM：dom-005.md「03:15」「03:32」+ src/views/routine/** @29de9ca；页壳与组卡共用部分在 shared/pages.css。
+   注意动作区已拆类（旧 .bcm2-routine-acts 仍保留）：表单 div.bcm2-routine-form-acts，组卡 ul.bcm2-routine-group-acts。
+   ===================================================================== */
+
+/* ---------- 周期：按钮像下拉框，点开浮层 ---------- */
+.bcm2-root .bcm2-cycle { position: relative; flex: 1 1 100%; min-width: 0; }
+.bcm2-root .bcm2-cycle-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--bcm2-form-ctrl-h, var(--bcm2-h-field));
+  min-height: 0;
+  margin: 0;
+  padding: 0 28px 0 10px;
+  box-sizing: border-box;
+  position: relative;
+  border: 0.5px solid var(--bcm2-field-border);
+  border-radius: var(--bcm2-r-ctrl);
+  background: var(--bcm2-field-bg);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / var(--bcm2-lh-tight) var(--bcm2-font);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+/* 右侧上下小箭头（同系统下拉） */
+.bcm2-root .bcm2-cycle-btn::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: solid var(--bcm2-text-3);
+  border-width: 0 1.4px 1.4px 0;
+  transform: translateY(-70%) rotate(45deg);
+}
+.bcm2-root .bcm2-cycle-btn:hover { border-color: var(--bcm2-line-strong); }
+.bcm2-root .bcm2-cycle[data-open="true"] > .bcm2-cycle-btn,
+.bcm2-root .bcm2-cycle-btn:focus-visible { border-color: var(--bcm2-accent); outline: 0; box-shadow: 0 0 0 3px var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-cycle-btn:disabled { background: var(--bcm2-fill); color: var(--bcm2-text-3); cursor: not-allowed; }
+.bcm2-root .bcm2-cycle-btn:disabled::after { opacity: 0.4; }
+.bcm2-root .bcm2-field[data-invalid="true"] .bcm2-cycle-btn { border-color: var(--bcm2-red); box-shadow: 0 0 0 3px var(--bcm2-red-soft); }
+
+.bcm2-root .bcm2-cycle-pop {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  left: 0;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: calc(100cqw - 2 * var(--bcm2-sp-4));
+  margin-top: 6px;
+  padding: var(--bcm2-sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-pop-bg);
+  -webkit-backdrop-filter: var(--bcm2-pop-blur);
+  backdrop-filter: var(--bcm2-pop-blur);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+/* 快捷周期：两列等宽的选项钮（单选） */
+.bcm2-root .bcm2-cycle-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.bcm2-root .bcm2-cycle-preset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-2);
+  border: 0;
+  border-radius: var(--bcm2-r-row);
+  background: var(--bcm2-fill);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cycle-preset:hover { background: var(--bcm2-fill-2); }
+.bcm2-root .bcm2-cycle-preset[aria-checked="true"] { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); font-weight: var(--bcm2-fw-medium); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcm2-accent) 40%, transparent); }
+.bcm2-root .bcm2-cycle-preset:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+/* 自定义间隔：每 [n] [单位]，周时下面一排七个星期圆钮 */
+.bcm2-root :is(.bcm2-cycle-every, .bcm2-cycle-nth) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+  padding-top: var(--bcm2-sp-3);
+  border-top: 0.5px solid var(--bcm2-line);
+  color: var(--bcm2-text-2);
+}
+.bcm2-root .bcm2-cycle-pop :is(input.bcm2-cycle-n, select.bcm2-cycle-unit) {
+  flex: none;
+  width: 64px;
+  height: 30px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root .bcm2-cycle-pop select.bcm2-cycle-unit { width: 84px; }
+.bcm2-root .bcm2-cycle-weekdays { display: flex; flex: 1 1 100%; justify-content: space-between; gap: 4px; }
+.bcm2-root .bcm2-cycle-wd {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bcm2-fill);
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cycle-wd:hover { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+.bcm2-root .bcm2-cycle-wd[aria-pressed="true"] { background: var(--bcm2-accent); color: var(--bcm2-accent-ink); }
+.bcm2-root .bcm2-cycle-wd:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+.bcm2-root .bcm2-cycle-pop > .bcm2-field-error { padding: 6px var(--bcm2-sp-2); border-radius: var(--bcm2-r-row); background: var(--bcm2-red-soft); }
+.bcm2-root .bcm2-cycle-actions { display: flex; justify-content: flex-end; gap: var(--bcm2-sp-2); }
+.bcm2-root .bcm2-cycle-cancel {
+  height: var(--bcm2-h-ctrl);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-cycle-cancel:hover { background: var(--bcm2-line-strong); }
+
+/* ---------- 动作字段 fieldset：浅灰底小卡，标题「动作 N」在卡内左上 ---------- */
+.bcm2-root .bcm2-routine-form-acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-act-fields {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bcm2-sp-3) var(--bcm2-sp-4);
+  align-items: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-4) var(--bcm2-sp-4);
+  border: 0;
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-fill);
+}
+.bcm2-root .bcm2-act-fields:disabled { opacity: 0.7; }
+/* legend 浮动后成为网格里的普通项（不压在边框上） */
+.bcm2-root .bcm2-act-legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-title);
+  letter-spacing: 0.02em;
+}
+.bcm2-root .bcm2-act-fields > .bcm2-field {
+  grid-column: span 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-1) 6px;
+  min-width: 0;
+}
+.bcm2-root .bcm2-act-fields > .bcm2-field.bcm2-people { display: grid; gap: 0; }
+.bcm2-root .bcm2-act-fields > .bcm2-field > input[type="time"],
+.bcm2-root .bcm2-act-fields > .bcm2-field > input[type="date"] { flex: 1 1 100%; }
+.bcm2-root .bcm2-act-remove {
+  grid-column: 1 / -1;
+  justify-self: start;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-2);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-red);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-act-remove:hover { background: var(--bcm2-red-soft); }
+.bcm2-root .bcm2-act-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px dashed var(--bcm2-line-strong);
+  border-radius: var(--bcm2-r-card);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-accent);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-act-add:hover { background: var(--bcm2-accent-soft); border-color: color-mix(in srgb, var(--bcm2-accent) 45%, transparent); }
+.bcm2-root :is(.bcm2-act-add, .bcm2-act-remove):disabled { opacity: 0.4; cursor: not-allowed; }
+.bcm2-root :is(.bcm2-act-add, .bcm2-act-remove):focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* ---------- 组卡里的动作行：拖柄 · 周期 · 时刻 · 地名 · 动作 · 负责人 · 下次 · 编辑 · 删除 ---------- */
+.bcm2-root .bcm2-routine-note {
+  margin: var(--bcm2-sp-2) 0 2px;
+  padding-left: calc(20px + var(--bcm2-sp-2));
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  white-space: pre-wrap;
+}
+.bcm2-root .bcm2-routine-group-acts { margin: 0; padding: var(--bcm2-sp-1) 0 0; list-style: none; }
+.bcm2-root .bcm2-routine-act {
+  display: grid;
+  grid-template-columns: 20px minmax(96px, 150px) 44px 52px minmax(0, 1fr) minmax(64px, 140px) 104px auto auto auto;
+  grid-template-areas: "drag rule time zone title owners next edit del more";
+  column-gap: var(--bcm2-sp-3);
+  align-items: center;
+  min-height: 36px;
+  padding: 4px var(--bcm2-sp-1);
+}
+.bcm2-root .bcm2-routine-act > .bcm2-drag { grid-area: drag; }
+.bcm2-root .bcm2-routine-rule { grid-area: rule; min-width: 0; overflow: hidden; color: var(--bcm2-text-2); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-routine-time { grid-area: time; color: var(--bcm2-text); font-variant-numeric: tabular-nums; }
+.bcm2-root .bcm2-routine-zone {
+  grid-area: zone;
+  justify-self: start;
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-routine-title { grid-area: title; min-width: 0; overflow: hidden; color: var(--bcm2-text); font-weight: var(--bcm2-fw-medium); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-routine-owners { grid-area: owners; min-width: 0; overflow: hidden; color: var(--bcm2-text-2); font-size: var(--bcm2-fs-hint); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-routine-next { grid-area: next; color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bcm2-root .bcm2-routine-act > .bcm2-edit { grid-area: edit; }
+.bcm2-root .bcm2-routine-act > .bcm2-delete { grid-area: del; }
+.bcm2-root .bcm2-routine-act > .bcm2-move-menu { grid-area: more; position: relative; }
+.bcm2-root .bcm2-routine-act > .bcm2-failed { grid-column: 2 / -1; grid-row: 2; padding-bottom: 2px; }
+
+/* ---------- 表单栅格 ---------- */
+/* 宽档：名称 6 一级 3 二级 3 / 备注 12；动作：内容 6 周期 6 / 时间 3 时区 3 开始 3 / 负责人 6 协助人 6 */
+@container bcm2 (min-width: 1025px) {
+  .bcm2-root .bcm2-routine-form > .bcm2-field[data-field="name"] { grid-column: span 6; }
+  .bcm2-root .bcm2-routine-form > .bcm2-field:is([data-field="primary"], [data-field="secondary"]) { grid-column: span 3; }
+  .bcm2-root .bcm2-act-fields > .bcm2-field:is([data-field="action"], [data-field="cycle"]) { grid-column: span 6; }
+  .bcm2-root .bcm2-act-fields > .bcm2-field:is([data-field="time"], [data-field="tz"], [data-field="startDay"]) { grid-column: span 3; }
+  .bcm2-root .bcm2-act-fields > .bcm2-field.bcm2-people { grid-column: span 6; }
+}
+@container bcm2 (min-width: 640px) and (max-width: 1024px) {
+  .bcm2-root .bcm2-routine-form > .bcm2-field:is([data-field="primary"], [data-field="secondary"]) { grid-column: span 6; }
+  .bcm2-root .bcm2-act-fields > .bcm2-field { grid-column: span 6; }
+  .bcm2-root .bcm2-act-fields > .bcm2-field[data-field="action"] { grid-column: span 12; }
+  .bcm2-root .bcm2-routine-act {
+    grid-template-columns: 20px minmax(80px, 120px) 44px 52px minmax(0, 1fr) minmax(56px, 100px) auto auto auto;
+    grid-template-areas:
+      "drag rule time zone title owners edit del more"
+      ".    next next next next  next   .    .    .";
+    row-gap: 0;
+  }
+}
+
+/* ---------- 窄档 <640 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-act-fields { padding: var(--bcm2-sp-3); }
+  .bcm2-root .bcm2-act-remove,
+  .bcm2-root .bcm2-act-add { height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-cycle-btn { height: var(--bcm2-hit-min); }
+  /* 浮层与字段同宽 */
+  /* 向上展开并限高：预设列表内部滚动，页脚固定在卡片底部，不压住最后一项 */
+  .bcm2-root .bcm2-cycle-pop {
+    top: auto;
+    bottom: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+    margin-bottom: 0;
+    /* 打开自定义间隔时要放下 4 行预设（含「仅一次」）+ 编辑区 + 脚栏 */
+    max-height: min(420px, calc(100dvh - 9rem));
+    overflow: hidden;
+    min-height: 0;
+  }
+  /* 预设默认露出 4 行；自定义编辑器打开时仍保住 4 行，不被挤成只剩前几项 */
+  .bcm2-root .bcm2-cycle-presets {
+    flex: 1 1 auto;
+    min-height: calc(var(--bcm2-hit-min) * 4 + 12px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bcm2-root :is(.bcm2-cycle-every, .bcm2-cycle-nth, .bcm2-cycle-pop > .bcm2-field-error) {
+    flex: none;
+    padding-top: var(--bcm2-sp-2);
+    padding-bottom: var(--bcm2-sp-2);
+    gap: var(--bcm2-sp-1) var(--bcm2-sp-2);
+  }
+  .bcm2-root .bcm2-cycle-actions {
+    flex: none;
+    position: sticky;
+    bottom: calc(-1 * var(--bcm2-sp-3));
+    z-index: 1;
+    margin: auto calc(-1 * var(--bcm2-sp-3)) calc(-1 * var(--bcm2-sp-3));
+    padding: var(--bcm2-sp-2) var(--bcm2-sp-3) var(--bcm2-sp-3);
+    background: var(--bcm2-surface);
+    box-shadow: 0 -8px 10px -6px var(--bcm2-surface);
+  }
+
+  .bcm2-root .bcm2-cycle-preset,
+  .bcm2-root .bcm2-cycle-cancel,
+  .bcm2-root .bcm2-cycle-actions > button.mod-cta { height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-cycle-actions > button { flex: 1 1 0; }
+  .bcm2-root .bcm2-cycle-pop :is(input.bcm2-cycle-n, select.bcm2-cycle-unit) { height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-cycle-weekdays {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .bcm2-root .bcm2-cycle-wd {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+  }
+
+  /* 动作行：拖柄钉在左上（44），其余换行流排；第一行 动作名 + 编辑 + 删除，第二行起 周期 / 时刻 / 地名 / 负责人 / 下次 */
+  .bcm2-root .bcm2-routine-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--bcm2-sp-2);
+    padding: 0 0 var(--bcm2-sp-2) var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-routine-act > .bcm2-drag { position: absolute; top: 0; left: 0; }
+  .bcm2-root .bcm2-routine-title { order: 1; flex: 1 1 calc(100% - var(--bcm2-hit-min) * 3 - var(--bcm2-sp-2) * 4); line-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-routine-act > .bcm2-edit { order: 2; }
+  .bcm2-root .bcm2-routine-act > .bcm2-delete { order: 3; }
+  .bcm2-root .bcm2-routine-act > .bcm2-move-menu { order: 4; }
+  .bcm2-root .bcm2-routine-act > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-icon { order: 4; }
+  .bcm2-root .bcm2-routine-act > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-menu { order: 4; }
+  .bcm2-root .bcm2-routine-rule { order: 5; flex: 0 1 auto; }
+  .bcm2-root .bcm2-routine-time { order: 6; }
+  .bcm2-root .bcm2-routine-zone { order: 7; }
+  .bcm2-root .bcm2-routine-owners { order: 8; }
+  .bcm2-root .bcm2-routine-next { order: 9; flex-basis: 100%; }
+  .bcm2-root .bcm2-routine-act > .bcm2-failed { order: 10; flex-basis: 100%; }
+  .bcm2-root .bcm2-routine-note { padding-left: var(--bcm2-hit-min); }
+}

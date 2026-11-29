@@ -1,0 +1,118 @@
+/* =====================================================================
+   BigCaseManager2 · daily.css（0.0.5）—— 日常页：组卡里的日常行 · 日常表单栅格
+   DOM：dom-005.md「03:32」+ src/views/daily/** @29de9ca；页壳 / 组卡 / 文字小钮在 shared/pages.css。
+   行：拖柄 · 小事项 · 编号? · 状态? · N%? · 计划? · 反馈? · 负责人? · 进度说明? · 编辑 · 删除 · ⋯菜单 · 失败（内含重试）?
+   可选列都用命名区域，缺列时其余列不串位。
+   ===================================================================== */
+.bcm2-root .bcm2-daily-rows { margin: 0; padding: var(--bcm2-sp-1) 0 0; list-style: none; }
+.bcm2-root .bcm2-daily-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.4fr) 64px 72px 44px 104px 104px minmax(56px, 120px) minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "drag title no status pct due fb owners prog edit del more";
+  column-gap: var(--bcm2-sp-3);
+  align-items: center;
+  min-height: 36px;
+  padding: 4px var(--bcm2-sp-1);
+}
+.bcm2-root .bcm2-daily-row > .bcm2-drag { grid-area: drag; }
+.bcm2-root .bcm2-daily-title { grid-area: title; min-width: 0; overflow: hidden; color: var(--bcm2-text); font-weight: var(--bcm2-fw-medium); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-daily-no {
+  grid-area: no;
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 5px;
+  overflow: hidden;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-daily-status {
+  grid-area: status;
+  justify-self: start;
+  padding: 0 7px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font-size: 11px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 20px;
+  white-space: nowrap;
+}
+/* 状态（DAILY_STATUSES）：未启动 灰 · 紧急进行中 红 · 正常开展中 蓝 · 延期 橙 · 已完成 绿 · 取消 灰；data-status 键（0.0.6 起英文）：not-started/urgent/active/delayed/done/cancelled */
+.bcm2-root .bcm2-daily-row[data-status="urgent"] .bcm2-daily-status { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root .bcm2-daily-row[data-status="active"] .bcm2-daily-status { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root .bcm2-daily-row[data-status="delayed"] .bcm2-daily-status { background: var(--bcm2-orange-soft); color: var(--bcm2-orange); }
+.bcm2-root .bcm2-daily-row[data-status="done"] .bcm2-daily-status { background: var(--bcm2-green-soft); color: var(--bcm2-green); }
+.bcm2-root .bcm2-daily-percent { grid-area: pct; color: var(--bcm2-text-2); font-size: var(--bcm2-fs-hint); font-variant-numeric: tabular-nums; text-align: right; }
+.bcm2-root :is(.bcm2-daily-due, .bcm2-daily-feedback) { color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bcm2-root .bcm2-daily-due { grid-area: due; }
+.bcm2-root .bcm2-daily-feedback { grid-area: fb; }
+.bcm2-root .bcm2-daily-owners { grid-area: owners; min-width: 0; overflow: hidden; color: var(--bcm2-text-2); font-size: var(--bcm2-fs-hint); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-daily-progress { grid-area: prog; min-width: 0; overflow: hidden; color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); text-overflow: ellipsis; white-space: nowrap; }
+.bcm2-root .bcm2-daily-row > .bcm2-edit { grid-area: edit; }
+.bcm2-root .bcm2-daily-row > .bcm2-delete { grid-area: del; }
+.bcm2-root .bcm2-daily-row > .bcm2-move-menu { grid-area: more; position: relative; }
+.bcm2-root .bcm2-daily-row > .bcm2-failed { grid-column: 2 / -1; grid-row: 2; }
+/* 已完成 / 取消：名称灰 + 删除线 */
+.bcm2-root .bcm2-daily-row:is([data-status="done"], [data-status="cancelled"]) .bcm2-daily-title {
+  color: var(--bcm2-text-3);
+  font-weight: var(--bcm2-fw-regular);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--bcm2-text-3) 60%, transparent);
+}
+/* 组头失败：重试在 .bcm2-failed 内（0.0.6 与例行统一） */
+.bcm2-root .bcm2-daily-head > .bcm2-failed { flex: 1 1 100%; order: 9; }
+
+/* ---------- 日常表单栅格 ---------- */
+/* 宽档：大事项 6 编号 2 小事项 4 / 负责人 6 协助人 6 / 状态 3 计划 3 反馈 3 完成% 3 / 进度说明 12 / 一级 6 二级 6 */
+@container bcm2 (min-width: 1025px) {
+  .bcm2-root .bcm2-daily-form > .bcm2-field[data-field="caseId"] { grid-column: span 6; }
+  .bcm2-root .bcm2-daily-form > .bcm2-field[data-field="itemNumber"] { grid-column: span 2; }
+  .bcm2-root .bcm2-daily-form > .bcm2-field[data-field="name"] { grid-column: span 4; }
+  .bcm2-root .bcm2-daily-form > .bcm2-field:is([data-field="owners"], [data-field="helpers"], [data-field="primary"], [data-field="secondary"]) { grid-column: span 6; }
+  .bcm2-root .bcm2-daily-form > .bcm2-field:is([data-field="status"], [data-field="due"], [data-field="feedbackAt"], [data-field="percent"]) { grid-column: span 3; }
+}
+@container bcm2 (min-width: 640px) and (max-width: 1024px) {
+  .bcm2-root .bcm2-daily-form > .bcm2-field[data-field="progress"] { grid-column: span 12; }
+  .bcm2-root .bcm2-daily-row {
+    grid-template-columns: 20px minmax(0, 1fr) 72px 44px 96px minmax(48px, 96px) auto auto auto;
+    grid-template-areas:
+      "drag title status pct due owners edit del more"
+      ".    no    fb     fb  fb  prog   prog prog prog";
+    row-gap: 0;
+  }
+  .bcm2-root .bcm2-daily-no { justify-self: start; }
+  .bcm2-root .bcm2-daily-row > .bcm2-failed { grid-row: 3; }
+}
+
+/* ---------- 窄档 <640：拖柄钉左上 44，其余流排；第一行 小事项 + 编辑 + 删除 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-daily-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--bcm2-sp-2);
+    padding: 0 0 var(--bcm2-sp-2) var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-daily-row > .bcm2-drag { position: absolute; top: 0; left: 0; }
+  .bcm2-root .bcm2-daily-title { order: 1; flex: 1 1 calc(100% - var(--bcm2-hit-min) * 3 - var(--bcm2-sp-2) * 4); line-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-daily-row > .bcm2-edit { order: 2; }
+  .bcm2-root .bcm2-daily-row > .bcm2-delete { order: 3; }
+  .bcm2-root .bcm2-daily-row > .bcm2-move-menu { order: 4; }
+  /* 展开上移/下移后 ⋯ 仍留在标题行（菜单整宽折到下一行，见 row-menu.css display:contents） */
+  .bcm2-root .bcm2-daily-row > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-icon { order: 4; }
+  .bcm2-root .bcm2-daily-row > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-menu { order: 4; }
+  .bcm2-root .bcm2-daily-no { order: 5; }
+  .bcm2-root .bcm2-daily-status { order: 6; }
+  .bcm2-root .bcm2-daily-percent { order: 7; }
+  .bcm2-root .bcm2-daily-due { order: 8; }
+  .bcm2-root .bcm2-daily-feedback { order: 9; }
+  .bcm2-root .bcm2-daily-owners { order: 10; }
+  .bcm2-root .bcm2-daily-progress { order: 11; flex-basis: 100%; white-space: normal; }
+  .bcm2-root .bcm2-daily-row > .bcm2-failed { order: 12; flex: 1 1 100%; }
+}

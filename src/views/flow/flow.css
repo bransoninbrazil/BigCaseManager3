@@ -1,0 +1,569 @@
+/* =====================================================================
+   BigCaseManager2 · flow.css（0.0.1；0.1.0 收工具条）—— 未完事项列表：工具条 / 分组 / 行
+   DOM：dom-001.md §2，外加工具条最后子元素 button.bcm2-settings-btn「设置」靠右。
+   工具条三档（0.1.0 再收 23.3-1/2：1440 挤行、820/390 三排且设置独占一排）：
+     >1024   一行：操作在左，筛选弹性（一级过长只在本组横滚），设置靠右；钮不收缩挤字
+     640–1024 两行：① 操作 + 设置（靠右）；② 状态 + 谁 + 一级（一级可横滚）；热区 ≥44
+     <640    操作分两行（新建… / 下载+上传+设置靠右），筛选项各占一行；钮不挤字，热区 ≥44
+   ===================================================================== */
+
+/* ---------- 列网格：圆点 / 名称 / 节奏 / 日期 / 状态 / 负责人 / 保存 / 操作 ---------- */
+/* 0.0.3：当下清单页底部分区 / 已完成按日复用同一列网格 */
+.bcm2-root .bcm2-view:is([data-view="flow"], [data-view="today"]) {
+  --bcm2-flow-cols:
+    var(--bcm2-w-check)
+    minmax(0, 1fr)
+    96px
+    120px
+    64px
+    minmax(96px, 160px)
+    72px
+    calc(var(--bcm2-w-rowact) * 3 + 4px);
+  --bcm2-flow-gap: 12px;
+}
+
+/* ---------- 工具条 ---------- */
+.bcm2-root .bcm2-flow-toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+  margin: 0 0 var(--bcm2-sp-3);
+}
+.bcm2-root .bcm2-flow-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--bcm2-sp-2);
+}
+.bcm2-root .bcm2-flow-actions > .bcm2-btn { flex: none; }
+.bcm2-root .bcm2-settings-btn {
+  flex: none;
+  margin-left: 0;
+}
+.bcm2-root .bcm2-flow-filters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root .bcm2-flow-filters > .bcm2-seg { flex: none; }
+.bcm2-root .bcm2-flow-filters > .bcm2-chips[data-role="primary"] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* 滚动时两端淡出，提示还有内容 */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 6px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6px, #000 calc(100% - 6px), transparent 100%);
+  padding: 0 6px;
+}
+.bcm2-root .bcm2-bot-note {
+  flex: none;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  white-space: nowrap;
+}
+
+/* 中档 640–1024（含 820）：两行——操作+设置一行，筛选一行。状态不再跟操作抢第一行。 */
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-flow-toolbar { flex-wrap: wrap; }
+  .bcm2-root .bcm2-flow-filters { display: contents; }
+  .bcm2-root .bcm2-flow-actions { order: 1; flex: 0 1 auto; }
+  .bcm2-root .bcm2-settings-btn { order: 2; margin-left: auto; }
+  .bcm2-root .bcm2-flow-toolbar::after {
+    content: "";
+    order: 3;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  .bcm2-root .bcm2-flow-filters > .bcm2-seg[data-role="status"] { order: 4; margin-left: 0; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-seg[data-role="who"] { order: 5; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-chips[data-role="primary"] { order: 6; flex: 1 1 0; min-width: 0; }
+  /* 机器人说明跟筛选同一行，避免单独占第三排 */
+  .bcm2-root .bcm2-flow-filters > .bcm2-bot-note { order: 7; flex: none; }
+  /* 含 820：工具条热区 ≥ --bcm2-hit-min，不挤字；段控轨道也拉到 44 */
+  .bcm2-root .bcm2-flow-toolbar :is(.bcm2-btn, .bcm2-settings-btn, .bcm2-seg-btn, .bcm2-chip) {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-flow-toolbar .bcm2-seg {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    align-items: stretch;
+  }
+}
+
+/* 窄档：操作钮拆进工具条弹性流，下载/上传与设置同行靠右，避免设置独占一排 */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-flow-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  /* 折行标记插在「转化」之后：下载/上传/设置换到第二行，下载不再挤进第一行 */
+  .bcm2-root .bcm2-flow-toolbar::after {
+    content: "";
+    order: 1;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  .bcm2-root .bcm2-flow-actions { display: contents; }
+  .bcm2-root .bcm2-flow-actions > .bcm2-btn { order: 1; flex: none; }
+  .bcm2-root .bcm2-flow-actions > .bcm2-btn[data-role="download"],
+  .bcm2-root .bcm2-flow-actions > .bcm2-btn[data-role="upload"] { order: 2; }
+  .bcm2-root .bcm2-settings-btn { order: 2; margin-left: auto; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-seg[data-role="status"] { order: 3; margin-left: 0; flex: 1 1 100%; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-bot-note { order: 4; margin-top: 0; flex: 1 1 100%; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-seg[data-role="who"] { order: 5; flex: 1 1 100%; }
+  .bcm2-root .bcm2-flow-filters > .bcm2-chips[data-role="primary"] { order: 6; flex: 1 1 100%; align-self: stretch; max-width: 100%; }
+}
+
+/* ---------- 分组卡片（iOS 分组列表） ---------- */
+.bcm2-root .bcm2-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+}
+.bcm2-root .bcm2-group {
+  padding: 0 var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+}
+.bcm2-root .bcm2-group-head {
+  display: grid;
+  grid-template-columns: var(--bcm2-flow-cols);
+  column-gap: var(--bcm2-flow-gap);
+  align-items: center;
+  min-height: var(--bcm2-h-group);
+  border-bottom: 0.5px solid var(--bcm2-sep);
+}
+.bcm2-root .bcm2-group-head > .bcm2-bar { grid-column: 1; justify-self: center; }
+.bcm2-root .bcm2-group-name {
+  grid-column: 2;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-group);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-group-meta {
+  grid-column: 3 / 6;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 0.0.2：组头操作四钮（编辑 / 拖柄 / 上移 / 下移）横跨保存列 + 操作列，计数让到负责人列右端 */
+.bcm2-root .bcm2-group-head > .bcm2-count { grid-column: 6; justify-self: end; }
+.bcm2-root .bcm2-group-head > .bcm2-actions { grid-column: 7 / 9; justify-self: end; }
+.bcm2-root .bcm2-group-head > .bcm2-count:last-child { grid-column: 6 / -1; }
+/* 未挂大事项组：色条淡、标题次级 */
+.bcm2-root .bcm2-group[data-case-id=""] .bcm2-group-head > .bcm2-bar { opacity: 0.45; }
+.bcm2-root .bcm2-group[data-case-id=""] .bcm2-group-name { color: var(--bcm2-text-2); font-weight: var(--bcm2-fw-medium); }
+
+/* ---------- 行 ---------- */
+.bcm2-root .bcm2-rows { display: flex; flex-direction: column; }
+.bcm2-root .bcm2-row-wrap { position: relative; }
+.bcm2-root .bcm2-row-wrap + .bcm2-row-wrap { box-shadow: inset 0 0.5px 0 var(--bcm2-line); }
+.bcm2-root .bcm2-row {
+  display: grid;
+  grid-template-columns: var(--bcm2-flow-cols);
+  grid-template-areas: "dot name rhythm due pill owners save act";
+  column-gap: var(--bcm2-flow-gap);
+  align-items: center;
+  min-height: var(--bcm2-h-row);
+  margin: 0 calc(-1 * var(--bcm2-sp-2));
+  padding: 6px var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-row);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-row:hover,
+.bcm2-root .bcm2-row:focus-within { background: var(--bcm2-fill); }
+.bcm2-root .bcm2-row[aria-expanded="true"] { background: var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-row > .bcm2-dot { grid-area: dot; }
+.bcm2-root .bcm2-row-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.bcm2-root .bcm2-abbr {
+  flex: none;
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+  white-space: nowrap;
+}
+/* inline-block：已完成行的删除线不穿过「·」（文本装饰不传进行内块） */
+.bcm2-root .bcm2-abbr::after { content: "·"; display: inline-block; margin-left: 6px; color: var(--bcm2-text-4); font-weight: var(--bcm2-fw-regular); text-decoration: none; }
+.bcm2-root .bcm2-work {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row-rhythm {
+  grid-area: rhythm;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row-due {
+  grid-area: due;
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row-due[data-overdue] { color: var(--bcm2-red); font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-row-due[data-missing] { color: var(--bcm2-text-4); font-style: italic; }
+.bcm2-root .bcm2-row > .bcm2-pill { grid-area: pill; }
+.bcm2-root .bcm2-row-owners {
+  grid-area: owners;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+/* 未识别负责人带标签和「移除」，不能裁切；允许折到下一行 */
+.bcm2-root .bcm2-row-owners:has(> .bcm2-ava[data-unknown="true"]) {
+  overflow: visible;
+}
+.bcm2-root .bcm2-owner-filter-name {
+  border: 0;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-owner-filter-name:hover,
+.bcm2-root .bcm2-owner-filter-name[aria-pressed="true"] {
+  background: var(--bcm2-accent-soft-2);
+  color: var(--bcm2-accent);
+}
+.bcm2-root .bcm2-ava[data-unknown="true"] .bcm2-owner-filter-name {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.bcm2-root .bcm2-ava[data-unknown="true"] .bcm2-owner-filter-name[aria-pressed="true"] {
+  color: var(--bcm2-accent);
+  text-decoration: underline;
+}
+.bcm2-root .bcm2-owner-active {
+  border-color: var(--bcm2-accent-soft-2);
+  background: var(--bcm2-accent-soft);
+  color: var(--bcm2-accent);
+}
+
+.bcm2-root .bcm2-row-save {
+  grid-area: save;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row-save[data-state="failed"] { color: var(--bcm2-red); }
+.bcm2-root .bcm2-row > .bcm2-actions { grid-area: act; }
+
+/* 行状态 */
+.bcm2-root .bcm2-row[data-state="saving"] > .bcm2-row-name { opacity: 0.6; }
+.bcm2-root .bcm2-row[data-state="failed"] { box-shadow: inset 3px 0 0 var(--bcm2-red); }
+.bcm2-root .bcm2-row[data-state="leaving"] { animation: bcm2-leave var(--bcm2-dur-leave) var(--bcm2-ease) forwards; }
+.bcm2-root .bcm2-row:has(> .bcm2-dot[aria-pressed="true"]) .bcm2-work,
+.bcm2-root .bcm2-row:has(> .bcm2-dot[aria-pressed="true"]) .bcm2-abbr {
+  color: var(--bcm2-text-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--bcm2-text-3) 70%, transparent);
+}
+
+/* 行内的确认框 / 编辑窗：与名称列对齐（缩进 = 圆点 + 列间距） */
+.bcm2-root .bcm2-row-wrap > .bcm2-confirm,
+.bcm2-root .bcm2-group > .bcm2-confirm {
+  margin-left: calc(var(--bcm2-w-check) + var(--bcm2-flow-gap));
+}
+
+/* ---------- 中档 640–1024：收窄次要列 ---------- */
+@container bcm2 (max-width: 1024px) {
+  .bcm2-root .bcm2-view:is([data-view="flow"], [data-view="today"]) {
+    --bcm2-flow-cols:
+      var(--bcm2-w-check)
+      minmax(0, 1fr)
+      72px
+      96px
+      60px
+      minmax(64px, 112px)
+      64px
+      calc(var(--bcm2-w-rowact) * 3 + 4px);
+    --bcm2-flow-gap: 10px;
+  }
+}
+
+/* ---------- 窄档 <640：节奏、负责人、保存移到第二行（不隐藏） ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-view:is([data-view="flow"], [data-view="today"]) {
+    --bcm2-flow-cols: var(--bcm2-hit-min) minmax(0, 1fr) auto auto auto;
+    --bcm2-flow-gap: 8px;
+  }
+  .bcm2-root .bcm2-row {
+    grid-template-areas:
+      "dot name   name   pill   act"
+      ".   rhythm due    owners save";
+    row-gap: 2px;
+  }
+  .bcm2-root .bcm2-row-owners { justify-content: flex-start; }
+  /* 未识别负责人：整行给「名字 + 未识别 + 移除」，避免挤在第二行右栏被裁切 */
+  .bcm2-root .bcm2-row:has(> .bcm2-row-owners > .bcm2-ava[data-unknown="true"]) {
+    grid-template-areas:
+      "dot name   name   pill   act"
+      ".   rhythm due    due    save"
+      ".   owners owners owners owners";
+  }
+  .bcm2-root .bcm2-row:has(> .bcm2-row-owners > .bcm2-ava[data-unknown="true"]) > .bcm2-row-owners {
+    justify-content: flex-start;
+    margin-top: 2px;
+  }
+  /* 组头：① 色条 名称 计数；② 一级·二级 + 四个操作钮（44px，常显）——名称不再被四钮挤窄 */
+  .bcm2-root .bcm2-group-head {
+    grid-template-columns: var(--bcm2-hit-min) minmax(0, 1fr) auto;
+    row-gap: 0;
+    padding: var(--bcm2-sp-2) 0 var(--bcm2-sp-1);
+  }
+  .bcm2-root .bcm2-group-head > .bcm2-bar { grid-column: 1; grid-row: 1 / 3; align-self: stretch; height: auto; min-height: 20px; margin-block: 4px; }
+  .bcm2-root .bcm2-group-name { grid-column: 2; grid-row: 1; }
+  .bcm2-root .bcm2-group-meta { grid-column: 2; grid-row: 2; align-self: center; }
+  .bcm2-root .bcm2-group-head > .bcm2-count,
+  .bcm2-root .bcm2-group-head > .bcm2-count:last-child { grid-column: 3; grid-row: 1; }
+  .bcm2-root .bcm2-group-head > .bcm2-actions { grid-column: 3; grid-row: 2; justify-self: end; margin-right: calc(-1 * var(--bcm2-sp-2)); }
+  .bcm2-root .bcm2-group-head:not(:has(> .bcm2-actions)) > .bcm2-group-meta { grid-column: 2 / -1; }
+  .bcm2-root .bcm2-actions { min-width: 0; }
+  .bcm2-root .bcm2-row { min-height: var(--bcm2-hit-min); }
+}
+
+/* ===== 0.0.1 单 2：dom-001 §6 ===== */
+/* .bcm2-flow：flow 视图唯一子元素，只做纵向排布；不滚动（.bcm2-view 仍是唯一滚动容器） */
+.bcm2-root .bcm2-flow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 保存状态格：容器拆开（display: contents 只去掉盒，不藏条目），
+   「保存中 / 失败·重试」落在保存列，中文错误另起一行横跨名称到末列 */
+.bcm2-root .bcm2-row > .bcm2-row-save { display: contents; }
+.bcm2-root .bcm2-row-save > :is(.bcm2-saving, .bcm2-failed) {
+  grid-area: save;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--bcm2-fs-hint);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row-save > .bcm2-saving { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-row-save > .bcm2-failed { color: var(--bcm2-red); font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-row .bcm2-row-error {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  max-width: 100%;
+  margin-top: 2px;
+  padding: 2px var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-tight);
+  overflow-wrap: anywhere;
+}
+.bcm2-root .bcm2-row-error::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bcm2-red);
+  color: var(--bcm2-surface);
+  font-size: 10px;
+  font-weight: var(--bcm2-fw-title);
+}
+/* 保存中：名称淡一点（行 data-state="saving" 已有），失败行左侧红条（已有） */
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-row .bcm2-row-error { grid-row: 3; }
+}
+
+/* =====================================================================
+   0.0.2 —— 行标记「急」「待补二级」、简称按钮、行操作列、拖放、已完成视图
+   DOM：ItemRow.tsx / GroupList.tsx / DoneDayList.tsx / FlowList.tsx @2fa9e37
+   ===================================================================== */
+
+/* ---------- 「急」i.bcm2-urgent：描边小字 10px，橙灰，不用红底 ---------- */
+.bcm2-root .bcm2-urgent {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcm2-urgent) 55%, transparent);
+  color: var(--bcm2-urgent);
+  font: var(--bcm2-fw-medium) 10px / 1 var(--bcm2-font);
+  font-style: normal;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-row:has(> .bcm2-dot[aria-pressed="true"]) .bcm2-urgent,
+.bcm2-root .bcm2-row:has(> .bcm2-pill:is([data-status="取消"], [data-status="已取消"])) .bcm2-urgent { opacity: 0.5; }
+
+/* ---------- 「待补二级」span.bcm2-need-sec：虚线小胶囊，提示不报警，排在事项名之后 ---------- */
+.bcm2-root .bcm2-need-sec {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px dashed var(--bcm2-line-strong);
+  border-radius: var(--bcm2-r-pill);
+  color: var(--bcm2-text-3);
+  font: var(--bcm2-fw-medium) 11px / 1 var(--bcm2-font);
+  white-space: nowrap;
+}
+
+/* ---------- 简称：多环节时是 button.bcm2-abbr（打开环节悬窗），外观同文字，点线下划提示可点 ---------- */
+.bcm2-root button.bcm2-abbr {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: inherit;
+  font-weight: var(--bcm2-fw-medium);
+  text-decoration: underline dotted color-mix(in srgb, var(--bcm2-text-3) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root button.bcm2-abbr::after { display: inline-block; }
+.bcm2-root button.bcm2-abbr:hover,
+.bcm2-root button.bcm2-abbr[aria-expanded="true"] {
+  color: var(--bcm2-accent);
+  text-decoration-color: var(--bcm2-accent);
+}
+.bcm2-root button.bcm2-abbr:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- 行操作列：拖柄 + 「⋯」常显，靠右；拖柄弱一级，行悬停 / 聚焦时加深 ---------- */
+.bcm2-root .bcm2-row > .bcm2-actions { justify-self: end; }
+.bcm2-root .bcm2-row .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-4); }
+.bcm2-root .bcm2-row:is(:hover, :focus-within) .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-3); }
+.bcm2-root .bcm2-group-head .bcm2-icon[data-role="drag"] { color: var(--bcm2-text-4); }
+
+/* ---------- 拖放（桌面原生拖影）：源变淡；组落点 before / after 画在组间缝中线；into 蓝描边；forbidden 红描边 ---------- */
+.bcm2-root .bcm2-group[data-dragging="source"],
+.bcm2-root .bcm2-row[data-dragging="source"] {
+  opacity: var(--bcm2-drag-dim);
+  transition: opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root [data-dragging="source"] .bcm2-icon[data-role="drag"],
+.bcm2-root .bcm2-icon[data-role="drag"]:active { cursor: grabbing; }
+
+.bcm2-root .bcm2-group:is([data-drop="before"], [data-drop="after"]) { position: relative; }
+.bcm2-root .bcm2-group:is([data-drop="before"], [data-drop="after"])::before,
+.bcm2-root .bcm2-group:is([data-drop="before"], [data-drop="after"])::after {
+  content: "";
+  position: absolute;
+  z-index: var(--bcm2-z-sticky);
+  box-sizing: border-box;
+}
+/* 线 */
+.bcm2-root .bcm2-group:is([data-drop="before"], [data-drop="after"])::before {
+  left: 6px;
+  right: 0;
+  height: var(--bcm2-drop-line);
+  border-radius: var(--bcm2-drop-line);
+  background: var(--bcm2-accent);
+}
+/* 左端空心圆点 */
+.bcm2-root .bcm2-group:is([data-drop="before"], [data-drop="after"])::after {
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--bcm2-accent);
+  border-radius: 50%;
+  background: var(--bcm2-bg);
+}
+.bcm2-root .bcm2-group[data-drop="before"]::before { top: calc(var(--bcm2-sp-4) / -2 - var(--bcm2-drop-line) / 2); }
+.bcm2-root .bcm2-group[data-drop="before"]::after  { top: calc(var(--bcm2-sp-4) / -2 - 4px); }
+.bcm2-root .bcm2-group[data-drop="after"]::before  { bottom: calc(var(--bcm2-sp-4) / -2 - var(--bcm2-drop-line) / 2); }
+.bcm2-root .bcm2-group[data-drop="after"]::after   { bottom: calc(var(--bcm2-sp-4) / -2 - 4px); }
+
+.bcm2-root .bcm2-group[data-drop="into"] {
+  background: color-mix(in srgb, var(--bcm2-accent) 6%, var(--bcm2-surface));
+  box-shadow: var(--bcm2-shadow-card), inset 0 0 0 1.5px var(--bcm2-accent);
+}
+.bcm2-root .bcm2-group[data-drop="forbidden"] {
+  box-shadow: var(--bcm2-shadow-card), inset 0 0 0 1.5px color-mix(in srgb, var(--bcm2-red) 70%, transparent);
+  cursor: no-drop;
+}
+
+/* ---------- 已完成视图：div.bcm2-groups[data-group-by="done-on"] > section.bcm2-group[data-day] ----------
+   日期组头无色条、无操作：日期与事项名同列起，等宽数字；计数靠右到末列 */
+.bcm2-root .bcm2-groups[data-group-by="done-on"] { gap: var(--bcm2-sp-3); }
+.bcm2-root .bcm2-group[data-day] > .bcm2-group-head > .bcm2-group-name {
+  font-size: var(--bcm2-fs-body);
+  font-weight: var(--bcm2-fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root .bcm2-group[data-day=""] > .bcm2-group-head > .bcm2-group-name { color: var(--bcm2-text-3); }
+
+@container bcm2 (max-width: 639px) {
+  /* 名称格：急 + 简称 + 事项名同一行（事项名可省略号），只有「待补二级」放不下时换到下一行 */
+  .bcm2-root .bcm2-row-name { flex-wrap: wrap; row-gap: 2px; }
+  .bcm2-root .bcm2-row-name > .bcm2-work { flex: 1 1 0; min-width: 4em; }
+  /* 窄档简称与事项名可能分两行：去掉行尾悬空的「·」分隔，靠字重区分 */
+  .bcm2-root .bcm2-row-name > .bcm2-abbr::after { content: none; }
+  /* 简称按钮点击区宽高都 ≥44（字仍左对齐，不挪名称起点） */
+  .bcm2-root button.bcm2-abbr { min-width: var(--bcm2-hit-min); min-height: var(--bcm2-hit-min); justify-content: flex-start; }
+}
+
+/* 0.0.6：下载/上传占位提示（点按钮后出现在操作组里） */
+.bcm2-root .bcm2-notyet {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+  white-space: nowrap;
+}

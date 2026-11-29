@@ -1,0 +1,180 @@
+/* =====================================================================
+   0.0.8 待写入：壳层条 div.bcm2-pending（紧跟只读条、提示条之前）
+   + 行上小标 span.bcm2-pending-tag（未完事项行、Excel 行头）。
+   琥珀胶囊与「临 / 未接飞书 / 未识别」同一色系；不用 --bcm2-pending（那是未完事项的灰）。
+   不给条设 position:relative，以免把 ConfirmDialog 的 .bcm2-layer 困在条内。
+   ===================================================================== */
+
+/* ---------- 待写入条 ---------- */
+.bcm2-root .bcm2-pending {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  padding: var(--bcm2-sp-2) var(--bcm2-page-pad);
+  background: var(--bcm2-orange-soft);
+  color: var(--bcm2-orange);
+  font-size: var(--bcm2-fs-item);
+  line-height: var(--bcm2-lh-body);
+}
+
+/* 计数和「查看」同一行：计数不换行，查看靠右 */
+.bcm2-root .bcm2-pending-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: var(--bcm2-fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-pending > .bcm2-btn[data-role="pending-toggle"] {
+  flex: none;
+  margin-inline-start: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--bcm2-sp-3);
+  background: color-mix(in srgb, var(--bcm2-orange) 12%, transparent);
+  color: var(--bcm2-orange);
+}
+.bcm2-root .bcm2-pending > .bcm2-btn[data-role="pending-toggle"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bcm2-orange) 22%, transparent);
+}
+.bcm2-root .bcm2-pending > .bcm2-btn[data-role="pending-toggle"][aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bcm2-orange) 55%, transparent);
+}
+
+/* 展开列表：铺满下一行，表面卡片衬在琥珀条上，正文改回主色 */
+.bcm2-root .bcm2-pending-list {
+  flex: 1 1 100%;
+  max-height: min(40cqh, 16rem);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+  color: var(--bcm2-text);
+  scrollbar-width: thin;
+}
+.bcm2-root .bcm2-pending-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--bcm2-sp-2);
+  min-height: 36px;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+}
+.bcm2-root .bcm2-pending-item + .bcm2-pending-item {
+  box-shadow: inset 0 0.5px 0 var(--bcm2-line);
+}
+.bcm2-root .bcm2-pending-summary {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--bcm2-text);
+  overflow-wrap: break-word;
+}
+.bcm2-root .bcm2-pending-failed {
+  flex: 1 1 100%;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: break-word;
+}
+/* 失败项：左侧红条用 border，不和条目分隔线的 inset shadow 打架 */
+.bcm2-root .bcm2-pending-item[data-failed="true"] {
+  border-left: 3px solid var(--bcm2-red);
+  background: var(--bcm2-red-soft);
+  padding-left: calc(var(--bcm2-sp-3) - 3px);
+}
+
+/* 「放弃这次修改」（0.1.0 文案；字数与旧「撤销这次修改」相同）：安静红字，不折开 */
+.bcm2-root .bcm2-pending-item > .bcm2-btn[data-role="discard"] {
+  flex: none;
+  margin-inline-start: auto;
+  height: 26px;
+  min-height: 0;
+  padding: 0 var(--bcm2-sp-2);
+  background: transparent;
+  color: var(--bcm2-red);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-pending-item > .bcm2-btn[data-role="discard"]:hover:not(:disabled) {
+  background: var(--bcm2-red-soft);
+}
+
+.bcm2-root .bcm2-pending-error[data-kind="error"] {
+  flex: 1 1 100%;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  line-height: var(--bcm2-lh-body);
+  overflow-wrap: break-word;
+}
+
+/* ConfirmDialog 挂在条内，层绝对定位脱离 flex，沿用既有 scrim / 对话框样式 */
+.bcm2-root .bcm2-pending > .bcm2-layer {
+  flex: none;
+}
+
+/* ---------- 行上「待写入」小标：克制琥珀胶囊，与 bcm2-temp / 未接飞书同一套 ---------- */
+.bcm2-root .bcm2-pending-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-orange-soft);
+  color: var(--bcm2-orange);
+  font: var(--bcm2-fw-medium) 10px / 16px var(--bcm2-font);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* 未完事项行：标签跟在「待补二级」之后，不随保存中淡出、不吃失败红条、不被事项名挤掉 */
+.bcm2-root .bcm2-row-name > .bcm2-pending-tag { flex: none; }
+/* 保存中原先淡整块名称；有待写入标时只淡其它字，标签保持足色，与失败红条互不覆盖 */
+.bcm2-root .bcm2-row[data-state="saving"][data-pending] > .bcm2-row-name { opacity: 1; }
+.bcm2-root .bcm2-row[data-state="saving"][data-pending] > .bcm2-row-name > :not(.bcm2-pending-tag) { opacity: 0.6; }
+
+/* Excel 行头：列宽不变，小标折到删除钮下一行，避免挤冻结列 */
+.bcm2-root .bcm2-xl-row[data-pending] > .bcm2-xl-rowhead {
+  flex-wrap: wrap;
+  align-content: center;
+  height: auto;
+  min-height: var(--bcm2-xl-h-row);
+  padding-top: var(--bcm2-sp-1);
+  padding-bottom: var(--bcm2-sp-1);
+}
+.bcm2-root .bcm2-xl-rowhead > .bcm2-pending-tag {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+
+/* 与失败态并存：失败红底 / 红条不动，琥珀标保持可读 */
+.bcm2-root .bcm2-xl-row[data-state="failed"][data-pending] > .bcm2-xl-rowhead > .bcm2-pending-tag {
+  background: color-mix(in srgb, var(--bcm2-orange) 22%, var(--bcm2-surface));
+}
+
+@container bcm2 (max-width: 639px) {
+  /* 两个计数 +「查看」挤在一行：字略收、间距收紧 */
+  .bcm2-root .bcm2-pending {
+    gap: var(--bcm2-sp-1) var(--bcm2-sp-2);
+  }
+  .bcm2-root .bcm2-pending-count { font-size: var(--bcm2-fs-hint); }
+  .bcm2-root .bcm2-pending > .bcm2-btn[data-role="pending-toggle"] {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+  .bcm2-root .bcm2-pending-item { min-height: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-pending-item > .bcm2-btn[data-role="discard"] {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+  /* 事项名可折行，标签始终露在工作名之后 */
+  .bcm2-root .bcm2-row-name > .bcm2-pending-tag { margin-top: 1px; }
+}

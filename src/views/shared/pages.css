@@ -1,0 +1,322 @@
+/* =====================================================================
+   BigCaseManager2 · pages.css（0.0.5）—— 例行页 / 日常页共用的页壳与组卡
+   DOM：/workspace/bcm2/b-005/dom-005.md「03:15」「03:32」+ src/views/{routine,daily}/** @cursor/bcm2-ui-005 29de9ca
+     div.bcm2-routine[data-view=routine] / div.bcm2-daily[data-view=daily]
+       > .bcm2-{routine,daily}-toolbar（筛选胶囊 · [日常：状态分段] · 计数 · ＋新建 .mod-cta）
+       > .bcm2-{routine,daily}-editor（表单）> p.bcm2-{routine,daily}-pending | p.bcm2-empty
+       > .bcm2-{routine,daily}-list > section.bcm2-{routine,daily}-group（一级色 --bcm2-c 内联）
+   组卡 = 白卡（与当下清单卡同画法）；头部：拖柄 · 色条 · 名称 · 分类 · 计数 ……… ＋动作/＋日常 · 编辑 · 删除。
+   编辑 / 删除 / 拖柄在这两页是文字按钮（DOM 无 .bcm2-icon），画成克制的灰字小钮；删除悬停才红。
+   回收站的来源筛选胶囊（.bcm2-trash-filter）与这里同一画法。
+   ===================================================================== */
+
+/* ---------- 页壳 ---------- */
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-4);
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-routine-toolbar, .bcm2-daily-toolbar) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-routine-toolbar, .bcm2-daily-toolbar) > .bcm2-count { margin-left: auto; white-space: nowrap; }
+
+/* 一级筛选胶囊：有 data-color + 行内 --bcm2-c 时走 components 的色点与淡底选中；
+   「全部」和无色一级、以及回收站来源胶囊：无色点，选中深底白字。 */
+.bcm2-root :is(.bcm2-routine-filter, .bcm2-daily-filter, .bcm2-trash-filter) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-routine-filter, .bcm2-daily-filter) > .bcm2-chip:not([data-color])::before,
+.bcm2-root .bcm2-trash-filter > .bcm2-chip::before { content: none; }
+.bcm2-root :is(.bcm2-routine-filter, .bcm2-daily-filter) > .bcm2-chip:not([data-color])[aria-pressed="true"],
+.bcm2-root .bcm2-trash-filter > .bcm2-chip[aria-pressed="true"] {
+  background: var(--bcm2-text);
+  color: var(--bcm2-surface);
+  font-weight: var(--bcm2-fw-medium);
+}
+
+/* 日常状态分段（未完成 / 已完成 / 全部）：与页签同一浅灰轨道 */
+.bcm2-root .bcm2-daily-status-tabs {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: var(--bcm2-h-ctrl);
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-seg-track);
+}
+
+/* 主按钮（Obsidian 的 .mod-cta 在本插件内统一成强调色胶囊；表单底栏的保存另有 data-role=submit 规则） */
+.bcm2-root button.mod-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--bcm2-h-ctrl);
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-accent);
+  box-shadow: none;
+  color: var(--bcm2-accent-ink);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root button.mod-cta:hover { background: var(--bcm2-accent-hover); }
+.bcm2-root button.mod-cta:disabled { opacity: 0.4; cursor: not-allowed; }
+.bcm2-root button.mod-cta:disabled:hover { background: var(--bcm2-accent); }
+.bcm2-root button.mod-cta:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 2px; }
+
+/* 数据不可用 / 空态 */
+.bcm2-root :is(.bcm2-routine-pending, .bcm2-daily-pending) {
+  margin: 0;
+  padding: var(--bcm2-sp-2) var(--bcm2-sp-3);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-fill);
+  color: var(--bcm2-text-2);
+  font-size: var(--bcm2-fs-hint);
+}
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) > .bcm2-empty { margin: var(--bcm2-sp-6) auto; }
+
+/* 编辑区：表单是一张浮起的卡（与已有弹层统一：14 圆角 + 0 4px 24px 阴影） */
+.bcm2-root :is(.bcm2-routine-editor, .bcm2-daily-editor) { min-width: 0; }
+.bcm2-root :is(.bcm2-routine-editor, .bcm2-daily-editor) > .bcm2-form {
+  margin: 0;
+  padding: var(--bcm2-sp-4) var(--bcm2-sp-5);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-pop), 0 0 0 0.5px var(--bcm2-line);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+
+/* ---------- 组卡 ---------- */
+.bcm2-root :is(.bcm2-routine-list, .bcm2-daily-list) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bcm2-sp-3);
+  min-width: 0;
+}
+.bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group) {
+  min-width: 0;
+  padding: 0 var(--bcm2-sp-3) var(--bcm2-sp-2);
+  border-radius: var(--bcm2-r-card);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-card);
+  transition: box-shadow var(--bcm2-dur-micro) var(--bcm2-ease), opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group)[data-state="saving"] { opacity: 0.6; }
+.bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group)[data-state="failed"] { box-shadow: var(--bcm2-shadow-card), inset 3px 0 0 var(--bcm2-red); }
+/* 组拖放落点：卡外一条 2px 强调线（上 / 下） */
+.bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group)[data-drop="before"] { box-shadow: var(--bcm2-shadow-card), 0 -3px 0 -1px var(--bcm2-accent); }
+.bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group)[data-drop="after"] { box-shadow: var(--bcm2-shadow-card), 0 3px 0 -1px var(--bcm2-accent); }
+
+.bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--bcm2-sp-2);
+  min-width: 0;
+  min-height: var(--bcm2-h-group);
+  padding: var(--bcm2-sp-1) 0;
+  border-bottom: 0.5px solid var(--bcm2-sep);
+}
+.bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-bar { height: 16px; }
+.bcm2-root :is(.bcm2-routine-name, .bcm2-daily-name) {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-group);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-routine-cat { color: var(--bcm2-text-3); font-size: var(--bcm2-fs-hint); white-space: nowrap; }
+.bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-count { white-space: nowrap; }
+/* 头部按钮组靠右：＋动作 / ＋日常 是第一颗；未挂大事项的日常组没有＋日常，用编辑 / 删除顶上 */
+.bcm2-root :is(.bcm2-routine-add, .bcm2-daily-add) { margin-left: auto; }
+.bcm2-root .bcm2-daily-head:not(:has(> .bcm2-daily-add)) > .bcm2-edit,
+.bcm2-root .bcm2-daily-head:not(:has(> :is(.bcm2-daily-add, .bcm2-edit))) > .bcm2-delete { margin-left: auto; }
+/* ⋯ 上移/下移：菜单相对 .bcm2-move-menu 定位（见 row-menu.css） */
+.bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-move-menu { position: relative; flex: none; }
+/* 未挂大事项的日常组：名称灰、色条变虚 */
+.bcm2-root .bcm2-daily-group[data-unlinked="true"] .bcm2-daily-name { color: var(--bcm2-text-2); font-weight: var(--bcm2-fw-medium); }
+.bcm2-root .bcm2-daily-group[data-unlinked="true"] .bcm2-daily-head > .bcm2-bar {
+  background: repeating-linear-gradient(180deg, var(--bcm2-text-4) 0 3px, transparent 3px 5px);
+}
+
+/* 文字小钮：＋动作 / ＋日常（强调色）、编辑 / 删除（灰，删除悬停红） */
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add, .bcm2-edit, .bcm2-delete) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 26px;
+  min-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0 var(--bcm2-sp-2);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add) { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add):hover { background: var(--bcm2-accent-soft-2); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-edit:hover { background: var(--bcm2-fill-2); color: var(--bcm2-text); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-delete:hover { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add, .bcm2-edit, .bcm2-delete, .bcm2-drag):focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add, .bcm2-edit, .bcm2-delete, .bcm2-drag):disabled { opacity: 0.4; cursor: not-allowed; }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-edit, .bcm2-delete):disabled:hover { background: transparent; color: var(--bcm2-text-2); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add):disabled:hover { background: var(--bcm2-accent-soft); }
+
+/* 拖柄「⋮⋮」：浅灰窄钮，悬停加深；只读 disabled 不出 grab */
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bcm2-r-tag);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-4);
+  font-size: 11px;
+  letter-spacing: -2px;
+  line-height: 1;
+  cursor: grab;
+}
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag:hover { background: var(--bcm2-fill); color: var(--bcm2-text-2); }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag:active { cursor: grabbing; }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag:disabled { cursor: not-allowed; }
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag:disabled:hover { background: transparent; color: var(--bcm2-text-4); }
+
+/* 失败 + 重试（头部 / 行内） */
+.bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  min-width: 0;
+  color: var(--bcm2-red);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-medium);
+}
+
+/* 行（例行动作 / 日常）共用：被铅笔定位 = 淡强调底；保存中淡；失败红竖线；行落点 = 上 / 下 2px 线 */
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row) {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--bcm2-r-row);
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-item);
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row) + :is(.bcm2-routine-act, .bcm2-daily-row) { box-shadow: inset 0 0.5px 0 var(--bcm2-line); }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row):hover { background: var(--bcm2-fill); }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row):focus { outline: 0; }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row)[data-focus="true"] {
+  background: var(--bcm2-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bcm2-accent) 35%, transparent);
+}
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row)[data-state="saving"] { opacity: 0.55; }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row)[data-state="failed"] { box-shadow: inset 3px 0 0 var(--bcm2-red); }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row)[data-drop="before"] { box-shadow: inset 0 2px 0 var(--bcm2-accent); }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row)[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--bcm2-accent); }
+.bcm2-root .bcm2-daily-row[data-dragging="source"] { opacity: var(--bcm2-drag-dim); }
+.bcm2-root :is(.bcm2-routine-empty, .bcm2-daily-empty) {
+  padding: var(--bcm2-sp-3) var(--bcm2-sp-2);
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-item);
+}
+/* 组里的编辑 / 删除：行内常显但更淡，悬停行时恢复（窄档不依赖悬停，见下） */
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row) > :is(.bcm2-edit, .bcm2-delete) { color: var(--bcm2-text-3); }
+.bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row):is(:hover, :focus-within) > :is(.bcm2-edit, .bcm2-delete) { color: var(--bcm2-text-2); }
+
+/* ---------- 窄档 <640：点击区 ≥44，不依赖悬停 ---------- */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root :is(.bcm2-routine-toolbar, .bcm2-daily-toolbar) > :is(.bcm2-routine-filter, .bcm2-daily-filter) { flex: 1 1 100%; }
+  .bcm2-root :is(.bcm2-routine-toolbar, .bcm2-daily-toolbar) > .bcm2-count { margin-left: 0; }
+  .bcm2-root :is(.bcm2-routine-toolbar, .bcm2-daily-toolbar) > button.mod-cta { margin-left: auto; }
+  .bcm2-root :is(.bcm2-routine-filter, .bcm2-daily-filter, .bcm2-trash-filter) > .bcm2-chip,
+  .bcm2-root button.mod-cta,
+  .bcm2-root .bcm2-daily-status-tabs { height: var(--bcm2-hit-min); min-height: var(--bcm2-hit-min); min-width: var(--bcm2-hit-min); }
+  .bcm2-root .bcm2-daily-status-tabs { flex: 1 1 100%; order: 1; }
+  .bcm2-root .bcm2-daily-status-tabs > .bcm2-tab { flex: 1 1 0; justify-content: center; }
+  .bcm2-root :is(.bcm2-routine-editor, .bcm2-daily-editor) > .bcm2-form { padding: var(--bcm2-sp-4); }
+  .bcm2-root :is(.bcm2-routine-group, .bcm2-daily-group) { padding: 0 var(--bcm2-sp-2) var(--bcm2-sp-1); }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) { gap: 0 var(--bcm2-sp-1); }
+  /* 组头三行：[拖柄 色条 组名] / [分类 · 计数] / [＋ 编辑 删除 ⋯]；⋯ 跟动作钮同一行，不单独折到行首。
+     ::before 在名称后换行，::after 在计数后换行。 */
+  .bcm2-root :is(.bcm2-routine-name, .bcm2-daily-name) { flex: 1 1 calc(100% - var(--bcm2-hit-min) - 16px); }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head)::before,
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head)::after {
+    content: "";
+    flex: 0 0 100%;
+    height: 0;
+    order: 15;
+  }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head)::after { order: 20; }
+  .bcm2-root .bcm2-routine-cat,
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-count {
+    order: 16;
+  }
+  .bcm2-root .bcm2-routine-cat {
+    margin-left: calc(var(--bcm2-hit-min) + 3px + var(--bcm2-sp-1) * 2);
+  }
+  .bcm2-root .bcm2-routine-head:not(:has(> .bcm2-routine-cat)) > .bcm2-count,
+  .bcm2-root .bcm2-daily-head > .bcm2-count {
+    margin-left: calc(var(--bcm2-hit-min) + 3px + var(--bcm2-sp-1) * 2);
+  }
+  .bcm2-root .bcm2-daily-group[data-unlinked="true"] .bcm2-daily-head > .bcm2-count { margin-left: calc(3px + var(--bcm2-sp-1)); }
+  .bcm2-root :is(.bcm2-routine-add, .bcm2-daily-add),
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-edit,
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-delete,
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-move-menu { order: 21; }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-icon { order: 21; }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-move-menu:has(> .bcm2-menu) > .bcm2-menu { order: 22; flex: 1 1 100%; }
+  .bcm2-root :is(.bcm2-routine-add, .bcm2-daily-add) { margin-left: auto; }
+  .bcm2-root .bcm2-routine-head:not(:has(> .bcm2-routine-add)) > .bcm2-edit,
+  .bcm2-root .bcm2-daily-head:not(:has(> .bcm2-daily-add)) > .bcm2-edit,
+  .bcm2-root .bcm2-daily-head:not(:has(> :is(.bcm2-daily-add, .bcm2-edit))) > .bcm2-delete { margin-left: auto; }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-failed { order: 30; flex: 1 1 100%; }
+  .bcm2-root :is(.bcm2-routine, .bcm2-daily) :is(.bcm2-routine-add, .bcm2-daily-add, .bcm2-edit, .bcm2-delete) {
+    height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    justify-content: center;
+  }
+  .bcm2-root :is(.bcm2-routine-head, .bcm2-daily-head) > .bcm2-move-menu > .bcm2-icon {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+  }
+  .bcm2-root :is(.bcm2-routine, .bcm2-daily) .bcm2-drag { width: var(--bcm2-hit-min); height: var(--bcm2-hit-min); }
+  .bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row) > :is(.bcm2-edit, .bcm2-delete) { color: var(--bcm2-text-2); }
+  .bcm2-root :is(.bcm2-routine-act, .bcm2-daily-row):hover { background: transparent; }
+}

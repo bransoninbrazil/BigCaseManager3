@@ -1,0 +1,9 @@
+node_modules
+main.js
+data.json
+dist
+*.log
+.vite
+coverage
+release/
+.DS_Store

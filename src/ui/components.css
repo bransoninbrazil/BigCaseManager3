@@ -1,0 +1,621 @@
+/* =====================================================================
+   BigCaseManager2 · components.css（0.0.1）—— L0 共用原子
+   按钮 / 图标钮 / 分段 / 胶囊 / 圆点完成 / 状态胶囊 / 计数 / 确认框 / 提示条 / 弹层 / sr-only
+   前缀 .bcm2-root：(0,2,0) 起，压过 Obsidian 的 button:not(.clickable-icon)（0,1,1）。
+   只用 var(--bcm2-*)；暗色只改变量；不用强制优先级。
+   ===================================================================== */
+
+/* ---------- 弹层层 .bcm2-layer：零宽、贴根左上，不挡点击（不用 pointer-events） ---------- */
+.bcm2-root .bcm2-layer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  overflow: visible;
+  z-index: var(--bcm2-z-pop);
+}
+
+/* ---------- 按钮 ---------- */
+.bcm2-root .bcm2-btn,
+.bcm2-root .bcm2-settings-btn,
+.bcm2-root .bcm2-form-foot > button,
+.bcm2-root .bcm2-confirm > button,
+.bcm2-root .bcm2-restore-pick > button,
+.bcm2-root .bcm2-new > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bcm2-sp-1);
+  box-sizing: border-box;
+  height: var(--bcm2-h-ctrl);
+  min-height: var(--bcm2-h-ctrl);
+  margin: 0;
+  padding: 0 var(--bcm2-sp-3);
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  box-shadow: none;
+  color: var(--bcm2-text);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease), opacity var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-btn:hover:not(:disabled),
+.bcm2-root .bcm2-settings-btn:hover:not(:disabled),
+.bcm2-root .bcm2-form-foot > button:hover:not(:disabled),
+.bcm2-root .bcm2-confirm > button:hover:not(:disabled),
+.bcm2-root .bcm2-restore-pick > button:hover:not(:disabled),
+.bcm2-root .bcm2-new > button:hover:not(:disabled) { background: color-mix(in srgb, var(--bcm2-text) 12%, transparent); }
+
+/* 主按钮：新建事项、提交、恢复 */
+.bcm2-root .bcm2-btn[data-role="new-item"],
+.bcm2-root .bcm2-btn[data-role="restore"],
+.bcm2-root .bcm2-form-foot > button[data-role="submit"],
+.bcm2-root .bcm2-new > button[data-role="ok"] {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-btn[data-role="new-item"]:hover:not(:disabled),
+.bcm2-root .bcm2-btn[data-role="restore"]:hover:not(:disabled),
+.bcm2-root .bcm2-form-foot > button[data-role="submit"]:hover:not(:disabled),
+.bcm2-root .bcm2-new > button[data-role="ok"]:hover:not(:disabled) { background: var(--bcm2-accent-hover); }
+/* 展开中的新建按钮：按下态 */
+.bcm2-root .bcm2-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px var(--bcm2-accent); }
+.bcm2-root .bcm2-btn[data-role="new-item"][aria-expanded="true"] { background: var(--bcm2-accent-press); box-shadow: var(--bcm2-shadow-press); }
+
+/* 危险按钮：确认删除 */
+.bcm2-root .bcm2-confirm[data-kind="item"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="case"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="discard"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="delete"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="delete-group"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="deactivate"] > button[data-role="ok"] {
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+.bcm2-root .bcm2-confirm[data-kind="item"] > button[data-role="ok"]:hover,
+.bcm2-root .bcm2-confirm[data-kind="case"] > button[data-role="ok"]:hover,
+.bcm2-root .bcm2-confirm[data-kind="discard"] > button[data-role="ok"]:hover,
+.bcm2-root .bcm2-confirm[data-kind="delete"] > button[data-role="ok"]:hover,
+.bcm2-root .bcm2-confirm[data-kind="delete-group"] > button[data-role="ok"]:hover {
+  background: color-mix(in srgb, var(--bcm2-red) 22%, transparent);
+}
+.bcm2-root .bcm2-confirm[data-kind="deactivate"] > button[data-role="ok"] {
+  background: var(--bcm2-orange-soft);
+  color: var(--bcm2-orange);
+}
+.bcm2-root .bcm2-confirm[data-kind="deactivate"] > button[data-role="ok"]:hover {
+  background: color-mix(in srgb, var(--bcm2-orange) 22%, transparent);
+}
+/* 0.0.8：修复 / 升级是写操作但不是删除，确认钮用强调色 */
+.bcm2-root .bcm2-confirm[data-kind="repair"] > button[data-role="ok"],
+.bcm2-root .bcm2-confirm[data-kind="upgrade"] > button[data-role="ok"] {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-confirm[data-kind="repair"] > button[data-role="ok"]:hover,
+.bcm2-root .bcm2-confirm[data-kind="upgrade"] > button[data-role="ok"]:hover {
+  background: var(--bcm2-accent-hover);
+}
+
+
+/* 文字按钮：重试、撤销 */
+.bcm2-root .bcm2-retry,
+.bcm2-root .bcm2-toast-undo {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--bcm2-sp-1);
+  border: 0;
+  border-radius: var(--bcm2-r-tag);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-accent);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / var(--bcm2-lh-tight) var(--bcm2-font);
+  cursor: pointer;
+}
+.bcm2-root .bcm2-retry:hover,
+.bcm2-root .bcm2-toast-undo:hover { text-decoration: underline; }
+
+/* 0.0.7：只读置灰同一套。表格删除 / ＋添加一行、菜单项、上传按钮与其它禁用控件共用
+   --bcm2-disabled-opacity + not-allowed；悬停不加底、不改色。不用 pointer-events。 */
+.bcm2-root :is(.bcm2-btn, .bcm2-settings-btn, .bcm2-icon, .bcm2-chip, .bcm2-seg-btn, .bcm2-seg > button, .bcm2-dot, .bcm2-retry, .bcm2-toast-undo, .bcm2-form-foot > button, .bcm2-confirm > button, .bcm2-menu-item, .bcm2-xl-del, .bcm2-xl-discard, .bcm2-xl-add):disabled {
+  opacity: var(--bcm2-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* ---------- 图标按钮（编辑 / 删除 / 拖动），SF 单色灰 ---------- */
+.bcm2-root .bcm2-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: calc(var(--bcm2-w-rowact) * 3 + 4px);
+}
+.bcm2-root .bcm2-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--bcm2-w-rowact);
+  height: var(--bcm2-w-rowact);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-3);
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-icon::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--bcm2-icon-mask) center / contain no-repeat;
+  mask: var(--bcm2-icon-mask) center / contain no-repeat;
+}
+/* 按钮里若已有 svg，就不画伪元素（只留尺寸为 0 的盒，不隐藏条目本身） */
+.bcm2-root .bcm2-icon:has(> svg)::before { width: 0; height: 0; }
+.bcm2-root .bcm2-icon > svg { width: 15px; height: 15px; }
+.bcm2-root .bcm2-icon:hover { background: var(--bcm2-fill); color: var(--bcm2-text-2); }
+.bcm2-root .bcm2-icon[data-role="delete"]:hover { background: var(--bcm2-red-soft); color: var(--bcm2-red); }
+.bcm2-root .bcm2-icon[data-role="drag"] { cursor: grab; }
+.bcm2-root .bcm2-icon[data-role="edit"]   { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.7l2.5 2.5L5.6 12.9 2.5 13.5l.6-3.1z'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[data-role="delete"] { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2.5 4.2h11M6.2 4V2.6h3.6V4M4 4.2l.7 9.2h6.6l.7-9.2M6.6 6.6v4.6M9.4 6.6v4.6'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[data-role="drag"]   { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Ccircle cx='6' cy='3.5' r='1.2'/%3E%3Ccircle cx='10' cy='3.5' r='1.2'/%3E%3Ccircle cx='6' cy='8' r='1.2'/%3E%3Ccircle cx='10' cy='8' r='1.2'/%3E%3Ccircle cx='6' cy='12.5' r='1.2'/%3E%3Ccircle cx='10' cy='12.5' r='1.2'/%3E%3C/svg%3E"); }
+
+/* ---------- 分段控件（状态 / 谁 / 回收站类型） ---------- */
+.bcm2-root .bcm2-seg {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: var(--bcm2-h-ctrl);
+  padding: 2px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-seg-track);
+}
+.bcm2-root .bcm2-seg-btn,
+.bcm2-root .bcm2-seg > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-seg-btn,
+.bcm2-root .bcm2-seg > button:hover { color: var(--bcm2-text); }
+.bcm2-root .bcm2-seg-btn,
+.bcm2-root .bcm2-seg > button[aria-pressed="true"] {
+  background: var(--bcm2-seg-thumb);
+  box-shadow: var(--bcm2-shadow-thumb);
+  color: var(--bcm2-text);
+  font-weight: var(--bcm2-fw-medium);
+}
+
+/* ---------- 计数 ---------- */
+.bcm2-root .bcm2-count {
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+  font-weight: var(--bcm2-fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+.bcm2-root [aria-pressed="true"] > .bcm2-count { color: var(--bcm2-text-2); }
+
+/* ---------- 一级胶囊筛选 ---------- */
+.bcm2-root .bcm2-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--bcm2-sp-1);
+  min-width: 0;
+}
+.bcm2-root .bcm2-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: var(--bcm2-h-ctrl);
+  min-height: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill);
+  box-shadow: none;
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-regular) var(--bcm2-fs-item) / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+/* 一级色点（「全部」data-value="" 没有色点） */
+.bcm2-root .bcm2-chip:not([data-value=""])::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bcm2-c, var(--bcm2-text-3));
+}
+.bcm2-root .bcm2-chip:hover { background: var(--bcm2-fill-2); }
+.bcm2-root .bcm2-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--bcm2-c, var(--bcm2-text-3)) var(--bcm2-chip-bg-amt), var(--bcm2-surface));
+  color: color-mix(in srgb, var(--bcm2-c, var(--bcm2-text-3)), var(--bcm2-chip-ink-mix) var(--bcm2-chip-ink-amt));
+  font-weight: var(--bcm2-fw-medium);
+}
+.bcm2-root .bcm2-chip[data-value=""][aria-pressed="true"] {
+  background: var(--bcm2-text);
+  color: var(--bcm2-surface);
+}
+
+/* ---------- 标签（回收站类型、临） ---------- */
+.bcm2-root .bcm2-tag,
+.bcm2-root .bcm2-temp {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--bcm2-h-chip);
+  padding: 0 6px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-pending-soft);
+  color: var(--bcm2-pending-ink);
+  font: var(--bcm2-fw-medium) 11px / var(--bcm2-h-chip) var(--bcm2-font);
+  font-style: normal;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-tag[data-kind="routine"] { background: var(--bcm2-routine-soft); color: var(--bcm2-routine-ink); }
+.bcm2-root .bcm2-temp { background: var(--bcm2-orange-soft); color: var(--bcm2-orange); }
+
+/* ---------- 一级色条 ---------- */
+.bcm2-root .bcm2-bar {
+  display: block;
+  flex: none;
+  width: var(--bcm2-w-bar);
+  height: 20px;
+  border-radius: 2px;
+  background: var(--bcm2-c, var(--bcm2-l1-none));
+}
+
+/* ---------- 圆点完成 ---------- */
+.bcm2-root .bcm2-dot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--bcm2-w-check);
+  height: var(--bcm2-w-check);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--bcm2-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--bcm2-dur-micro) var(--bcm2-ease), border-color var(--bcm2-dur-micro) var(--bcm2-ease), box-shadow var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-dot::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  margin-top: -2px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: transparent;
+  transform: rotate(-45deg) scale(0.6);
+  transition: transform var(--bcm2-dur-micro) var(--bcm2-ease), color var(--bcm2-dur-micro) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-dot:hover { border-color: var(--bcm2-accent); box-shadow: 0 0 0 3px var(--bcm2-accent-soft); }
+.bcm2-root .bcm2-dot:hover::after { color: color-mix(in srgb, var(--bcm2-accent) 55%, transparent); transform: rotate(-45deg) scale(0.9); }
+.bcm2-root .bcm2-dot[aria-pressed="true"] { border-color: var(--bcm2-accent); background: var(--bcm2-accent); }
+.bcm2-root .bcm2-dot[aria-pressed="true"]::after { color: var(--bcm2-accent-ink); transform: rotate(-45deg) scale(1); }
+/* 已完成行悬停：预示「再点撤销」 */
+.bcm2-root .bcm2-dot[aria-pressed="true"]:hover { background: transparent; }
+.bcm2-root .bcm2-dot[aria-pressed="true"]:hover::after { color: var(--bcm2-accent); }
+
+/* ---------- 状态胶囊 ---------- */
+.bcm2-root .bcm2-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  height: var(--bcm2-h-chip);
+  padding: 0 8px;
+  border-radius: var(--bcm2-r-tag);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) var(--bcm2-fs-hint) / var(--bcm2-h-chip) var(--bcm2-font);
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-pill[data-status="进行中"] { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root .bcm2-pill[data-status="延期"]   { background: var(--bcm2-orange-soft); color: var(--bcm2-orange); }
+/* 0.0.3：数据实际值是「完成」「取消」（schema Status）；「已完成」「已取消」保留兼容 */
+.bcm2-root .bcm2-pill:is([data-status="完成"], [data-status="已完成"]) { background: var(--bcm2-green-soft); color: var(--bcm2-green); }
+.bcm2-root .bcm2-pill:is([data-status="取消"], [data-status="已取消"]) { background: var(--bcm2-fill); color: var(--bcm2-text-4); text-decoration: line-through; }
+
+/* ---------- 头像 ---------- */
+.bcm2-root .bcm2-ava {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--bcm2-r-pill);
+  background: var(--bcm2-fill-2);
+  color: var(--bcm2-text-2);
+  font: var(--bcm2-fw-medium) 11px / 20px var(--bcm2-font);
+  white-space: nowrap;
+}
+
+/* 0.0.7 事项行未识别负责人（dom-007.md §5；07:00 后落地，先按文档写）
+   span.bcm2-ava[data-unknown=true] > 名字 + span.bcm2-unknown-tag「未识别」
+     + button.bcm2-unknown-remove[data-role=remove-owner]「移除」
+   标签和移除钮常显，不靠悬停。 */
+.bcm2-root .bcm2-ava[data-unknown="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  min-height: 20px;
+  max-width: 100%;
+  padding: 0 4px 0 8px;
+  background: var(--bcm2-orange-soft);
+  color: var(--bcm2-orange);
+  line-height: 1;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-unknown-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--bcm2-r-tag);
+  background: color-mix(in srgb, var(--bcm2-orange) 18%, transparent);
+  color: var(--bcm2-orange);
+  font-size: 10px;
+  font-weight: var(--bcm2-fw-medium);
+  line-height: 16px;
+  white-space: nowrap;
+}
+.bcm2-root .bcm2-unknown-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--bcm2-r-pill);
+  background: transparent;
+  box-shadow: none;
+  color: var(--bcm2-red);
+  font: var(--bcm2-fw-medium) 11px / 1 var(--bcm2-font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.bcm2-root .bcm2-unknown-remove:hover { background: var(--bcm2-red-soft); }
+.bcm2-root .bcm2-unknown-remove:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+.bcm2-root .bcm2-unknown-remove:disabled { opacity: 0.4; cursor: not-allowed; }
+
+
+/* ===== 0.0.1 单 2：圆点保存中 [data-busy]（disabled 但不淡成禁用灰） ===== */
+.bcm2-root .bcm2-dot[data-busy]:disabled { opacity: 1; cursor: progress; }
+.bcm2-root .bcm2-dot[data-busy]::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid transparent;
+  border-top-color: var(--bcm2-accent);
+  border-right-color: var(--bcm2-accent);
+  border-radius: 50%;
+  animation: bcm2-spin var(--bcm2-dur-spin) linear var(--bcm2-spin-count);
+}
+@keyframes bcm2-spin { to { transform: rotate(360deg); } }
+
+
+/* ===== 0.0.1 单 5：手机点击区（产品 PRD：窗宽 <640，点击区 ≥44px） =====
+   按钮 / 胶囊 / 行操作 / 恢复等用 min-height/min-width；圆点用透明边扩展点击区，外观仍是 --bcm2-w-check。
+   悬停不能承载必要信息：仅悬停才出现的操作在 <640 与 (hover:none) 下常显。
+   0.0.1 行/组操作目前本就常显，这里只保证不被以后的悬停隐藏盖掉。 */
+@media (hover: none) {
+  .bcm2-root .bcm2-actions { opacity: 1; }
+}
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-actions { opacity: 1; }
+  .bcm2-root .bcm2-btn,
+  .bcm2-root .bcm2-settings-btn,
+  .bcm2-root .bcm2-form-foot > button,
+  .bcm2-root .bcm2-confirm > button,
+  .bcm2-root .bcm2-restore-pick > button,
+  .bcm2-root .bcm2-new > button,
+  .bcm2-root .bcm2-chip,
+  .bcm2-root .bcm2-icon,
+  .bcm2-root .bcm2-retry,
+  .bcm2-root .bcm2-toast-undo {
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-btn,
+  .bcm2-root .bcm2-settings-btn,
+  .bcm2-root .bcm2-confirm > button,
+  .bcm2-root .bcm2-restore-pick > button,
+  .bcm2-root .bcm2-chip {
+    height: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-icon {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+  }
+  .bcm2-root .bcm2-actions {
+    min-width: calc(var(--bcm2-hit-min) * 2 + 2px);
+    gap: 2px;
+  }
+  .bcm2-root .bcm2-seg {
+    height: auto;
+    min-height: var(--bcm2-hit-min);
+    padding: 0;
+  }
+  .bcm2-root .bcm2-seg-btn,
+  .bcm2-root .bcm2-seg > button {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+  }
+  /* 圆点：透明边把点击盒撑到 44px，描边画在内圈（padding-box = --bcm2-w-check） */
+  .bcm2-root .bcm2-dot {
+    width: var(--bcm2-hit-min);
+    height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    border-width: calc((var(--bcm2-hit-min) - var(--bcm2-w-check)) / 2);
+    border-style: solid;
+    border-color: transparent;
+    background-color: transparent;
+    background-clip: padding-box;
+    box-shadow: none;
+    background-image: radial-gradient(
+      circle,
+      transparent calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-line-strong) calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-line-strong) calc(var(--bcm2-w-check) / 2),
+      transparent calc(var(--bcm2-w-check) / 2 + 0.5px)
+    );
+  }
+  .bcm2-root .bcm2-dot:hover {
+    border-color: transparent;
+    box-shadow: none;
+    background-image: radial-gradient(
+      circle,
+      transparent calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-accent) calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-accent) calc(var(--bcm2-w-check) / 2),
+      transparent calc(var(--bcm2-w-check) / 2 + 0.5px)
+    );
+  }
+  .bcm2-root .bcm2-dot[aria-pressed="true"] {
+    background-color: var(--bcm2-accent);
+    background-image: none;
+    /* 宽档 pressed 用了 background 简写，会把 clip 复位成 border-box，窄档 44px 点击盒整块变蓝；这里收回内圈 */
+    background-clip: padding-box;
+    border-color: transparent;
+  }
+  .bcm2-root .bcm2-dot[aria-pressed="true"]:hover {
+    background-color: transparent;
+    background-image: radial-gradient(
+      circle,
+      transparent calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-accent) calc(var(--bcm2-w-check) / 2 - 1.5px),
+      var(--bcm2-accent) calc(var(--bcm2-w-check) / 2),
+      transparent calc(var(--bcm2-w-check) / 2 + 0.5px)
+    );
+  }
+  .bcm2-root .bcm2-dot[data-busy]::before {
+    inset: auto;
+    width: var(--bcm2-w-check);
+    height: var(--bcm2-w-check);
+    margin: auto;
+  }
+}
+
+/* =====================================================================
+   0.0.2 增量：图标（更多 / 上移 / 下移）、危险按钮、ConfirmDialog 模态
+   ===================================================================== */
+.bcm2-root .bcm2-icon[data-role="more"]      { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black'%3E%3Ccircle cx='3.5' cy='8' r='1.25'/%3E%3Ccircle cx='8' cy='8' r='1.25'/%3E%3Ccircle cx='12.5' cy='8' r='1.25'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[data-role="move-up"]   { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10l4-4 4 4'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[data-role="move-down"] { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[data-role="close"]     { --bcm2-icon-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E"); }
+.bcm2-root .bcm2-icon[aria-expanded="true"] { background: var(--bcm2-accent-soft); color: var(--bcm2-accent); }
+.bcm2-root .bcm2-icon:focus-visible { outline: 2px solid var(--bcm2-focus); outline-offset: 1px; }
+
+/* 危险文字钮：彻底删除、全部清空、确认框里的危险确认。红字，不用实心红底 */
+.bcm2-root .bcm2-btn[data-danger="true"] {
+  background: var(--bcm2-red-soft);
+  color: var(--bcm2-red);
+}
+.bcm2-root .bcm2-btn[data-danger="true"]:hover { background: color-mix(in srgb, var(--bcm2-red) 22%, transparent); }
+
+/* ConfirmDialog：自带 div.bcm2-layer > div.bcm2-confirm[aria-modal]。
+   零宽层改为盖满根的遮罩，确认框居中偏上（iOS 提示框），不依赖锚点。 */
+.bcm2-root .bcm2-layer:has(> .bcm2-confirm[aria-modal="true"]) {
+  inset: 0;
+  width: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 72px var(--bcm2-sp-4) var(--bcm2-sp-4);
+  background: var(--bcm2-scrim);
+  z-index: var(--bcm2-z-confirm);
+  animation: bcm2-pop-in var(--bcm2-dur-pop) var(--bcm2-ease);
+}
+.bcm2-root .bcm2-layer > .bcm2-confirm[aria-modal="true"] {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: min(400px, 100%);
+  max-width: 100%;
+  gap: var(--bcm2-sp-3) var(--bcm2-sp-2);
+  padding: var(--bcm2-sp-4) var(--bcm2-sp-5);
+  border-radius: var(--bcm2-r-pop);
+  background: var(--bcm2-surface);
+  box-shadow: var(--bcm2-shadow-sheet);
+}
+.bcm2-root .bcm2-confirm[aria-modal="true"] > p { flex: 1 1 100%; order: 0; }
+.bcm2-root .bcm2-confirm[aria-modal="true"] > .bcm2-confirm-title {
+  color: var(--bcm2-text);
+  font-size: var(--bcm2-fs-body);
+  font-weight: var(--bcm2-fw-title);
+  line-height: var(--bcm2-lh-tight);
+}
+.bcm2-root .bcm2-confirm[aria-modal="true"] > .bcm2-confirm-body {
+  margin-top: calc(-1 * var(--bcm2-sp-2));
+  color: var(--bcm2-text-3);
+  font-size: var(--bcm2-fs-hint);
+}
+.bcm2-root .bcm2-confirm[aria-modal="true"] > button { order: 1; }
+.bcm2-root .bcm2-confirm[aria-modal="true"] > button[data-role="cancel"] { margin-left: auto; }
+.bcm2-root .bcm2-confirm > .bcm2-btn[data-role="confirm"]:not([data-danger="true"]) {
+  background: var(--bcm2-accent);
+  color: var(--bcm2-accent-ink);
+}
+.bcm2-root .bcm2-confirm > .bcm2-btn[data-role="confirm"]:not([data-danger="true"]):hover { background: var(--bcm2-accent-hover); }
+
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-layer:has(> .bcm2-confirm[aria-modal="true"]) { padding-top: var(--bcm2-sp-7); }
+  .bcm2-root .bcm2-confirm[aria-modal="true"] > button { flex: 1 1 0; }
+  .bcm2-root .bcm2-confirm[aria-modal="true"] > button[data-role="cancel"] { margin-left: 0; }
+}
+
+/* 0.0.7：未识别「移除」在 <640 点击区 ≥44，行内可折行不被裁切 */
+@container bcm2 (max-width: 639px) {
+  .bcm2-root .bcm2-ava[data-unknown="true"] {
+    flex-wrap: wrap;
+    min-height: var(--bcm2-hit-min);
+    padding: 2px 2px 2px 10px;
+    white-space: normal;
+  }
+  .bcm2-root .bcm2-unknown-tag { height: 18px; line-height: 18px; }
+  .bcm2-root .bcm2-unknown-remove {
+    height: var(--bcm2-hit-min);
+    min-height: var(--bcm2-hit-min);
+    min-width: var(--bcm2-hit-min);
+    padding: 0 var(--bcm2-sp-3);
+  }
+}

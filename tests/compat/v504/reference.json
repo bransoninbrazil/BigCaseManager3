@@ -1,0 +1,1625 @@
+{
+  "releaseSha256": "4993714ba1eadc90fc1947fc49196e9c843e5546c17891e4b99c9604dccd54f7",
+  "fixtureSha256": "a170f59197f85e75ad2639b0aa58791d2fb9b288fecc73e846a5f66fad7b94aa",
+  "snapshot": {
+    "side": "old",
+    "today": "2026-01-05",
+    "role": "readonly",
+    "tables": {
+      "pending": [
+        {
+          "id": "recI1",
+          "number": "U-W-00001-002"
+        },
+        {
+          "id": "recI10",
+          "number": "U-W-00002-002"
+        },
+        {
+          "id": "recI11",
+          "number": "U-W-00005"
+        },
+        {
+          "id": "recI12",
+          "number": "U-P-00003-002"
+        },
+        {
+          "id": "recI13",
+          "number": "U-P-00003-003"
+        },
+        {
+          "id": "recI14",
+          "number": "U-W-00001-007"
+        },
+        {
+          "id": "recI2",
+          "number": "U-W-00001-003"
+        },
+        {
+          "id": "recI3",
+          "number": "U-W-00004"
+        },
+        {
+          "id": "recI4",
+          "number": "U-W-00002-001"
+        },
+        {
+          "id": "recI5",
+          "number": "U-W-00001-001"
+        },
+        {
+          "id": "recI6",
+          "number": "U-W-00001-004"
+        },
+        {
+          "id": "recI7",
+          "number": "U-W-00001-005"
+        },
+        {
+          "id": "recI8",
+          "number": "U-W-00001-006"
+        },
+        {
+          "id": "recI9",
+          "number": "U-P-00003-001"
+        }
+      ],
+      "cases": [
+        {
+          "id": "recC1",
+          "number": "U-W-00001"
+        },
+        {
+          "id": "recC2",
+          "number": "U-W-00002"
+        },
+        {
+          "id": "recC3",
+          "number": "U-P-00003"
+        }
+      ],
+      "dailies": [],
+      "routineGroups": [],
+      "routineActs": [],
+      "trash": [
+        {
+          "trashId": "trash_old_1",
+          "kind": "item",
+          "ids": [
+            "recT1"
+          ]
+        }
+      ],
+      "maxNumbers": {
+        "U-P-": "U-P-00003",
+        "U-P-00003-": "U-P-00003-003",
+        "U-W-": "U-W-00005",
+        "U-W-00001-": "U-W-00001-007",
+        "U-W-00002-": "U-W-00002-002"
+      }
+    },
+    "flow": {
+      "mine/全部/-/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI3",
+          "recI4"
+        ],
+        "visible": 4,
+        "botsHidden": 0
+      },
+      "mine/全部/-/done": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "visible": 4,
+        "botsHidden": 0
+      },
+      "mine/全部/-/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI12",
+          "recI13",
+          "recI14",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6"
+        ],
+        "visible": 10,
+        "botsHidden": 0
+      },
+      "mine/全部/重点/open": {
+        "ids": [
+          "recI4"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "mine/全部/重点/done": {
+        "ids": [
+          "recI10"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "mine/全部/重点/all": {
+        "ids": [
+          "recI10",
+          "recI4"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "mine/行程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/行程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/行程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/个人/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/个人/-/done": {
+        "ids": [
+          "recI13"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "mine/个人/-/all": {
+        "ids": [
+          "recI12",
+          "recI13"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "mine/工作/-/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI3",
+          "recI4"
+        ],
+        "visible": 4,
+        "botsHidden": 0
+      },
+      "mine/工作/-/done": {
+        "ids": [
+          "recI10",
+          "recI14",
+          "recI5"
+        ],
+        "visible": 3,
+        "botsHidden": 0
+      },
+      "mine/工作/-/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI14",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6"
+        ],
+        "visible": 8,
+        "botsHidden": 0
+      },
+      "mine/工作/重点/open": {
+        "ids": [
+          "recI4"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "mine/工作/重点/done": {
+        "ids": [
+          "recI10"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "mine/工作/重点/all": {
+        "ids": [
+          "recI10",
+          "recI4"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "mine/课程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/课程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/课程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/其他/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/其他/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "mine/其他/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/全部/-/open": {
+        "ids": [
+          "recI2",
+          "recI9"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "others/全部/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/全部/-/all": {
+        "ids": [
+          "recI2",
+          "recI9"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "others/全部/重点/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/全部/重点/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/全部/重点/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/行程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/行程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/行程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/个人/-/open": {
+        "ids": [
+          "recI9"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "others/个人/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/个人/-/all": {
+        "ids": [
+          "recI9"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "others/工作/-/open": {
+        "ids": [
+          "recI2"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "others/工作/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/工作/-/all": {
+        "ids": [
+          "recI2"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "others/工作/重点/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/工作/重点/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/工作/重点/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/课程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/课程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/课程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/其他/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/其他/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "others/其他/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/全部/-/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI2",
+          "recI3",
+          "recI4",
+          "recI9"
+        ],
+        "visible": 6,
+        "botsHidden": 0
+      },
+      "all/全部/-/done": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "visible": 4,
+        "botsHidden": 0
+      },
+      "all/全部/-/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI12",
+          "recI13",
+          "recI14",
+          "recI2",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6",
+          "recI9"
+        ],
+        "visible": 12,
+        "botsHidden": 0
+      },
+      "all/全部/重点/open": {
+        "ids": [
+          "recI4"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/全部/重点/done": {
+        "ids": [
+          "recI10"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/全部/重点/all": {
+        "ids": [
+          "recI10",
+          "recI4"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "all/行程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/行程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/行程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/个人/-/open": {
+        "ids": [
+          "recI9"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/个人/-/done": {
+        "ids": [
+          "recI13"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/个人/-/all": {
+        "ids": [
+          "recI12",
+          "recI13",
+          "recI9"
+        ],
+        "visible": 3,
+        "botsHidden": 0
+      },
+      "all/工作/-/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI2",
+          "recI3",
+          "recI4"
+        ],
+        "visible": 5,
+        "botsHidden": 0
+      },
+      "all/工作/-/done": {
+        "ids": [
+          "recI10",
+          "recI14",
+          "recI5"
+        ],
+        "visible": 3,
+        "botsHidden": 0
+      },
+      "all/工作/-/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI14",
+          "recI2",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6"
+        ],
+        "visible": 9,
+        "botsHidden": 0
+      },
+      "all/工作/重点/open": {
+        "ids": [
+          "recI4"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/工作/重点/done": {
+        "ids": [
+          "recI10"
+        ],
+        "visible": 1,
+        "botsHidden": 0
+      },
+      "all/工作/重点/all": {
+        "ids": [
+          "recI10",
+          "recI4"
+        ],
+        "visible": 2,
+        "botsHidden": 0
+      },
+      "all/课程/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/课程/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/课程/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/其他/-/open": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/其他/-/done": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      },
+      "all/其他/-/all": {
+        "ids": [],
+        "visible": 0,
+        "botsHidden": 0
+      }
+    },
+    "done": {
+      "mine/全部/-": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "byDay": {
+          "2026-01-03": [
+            "recI10",
+            "recI13"
+          ],
+          "2026-01-02": [
+            "recI10"
+          ],
+          "2026-01-01": [
+            "recI5"
+          ],
+          "2025-10-31": [
+            "recI14"
+          ]
+        }
+      },
+      "mine/全部/重点": {
+        "ids": [
+          "recI10"
+        ],
+        "byDay": {
+          "2026-01-03": [
+            "recI10"
+          ],
+          "2026-01-02": [
+            "recI10"
+          ]
+        }
+      },
+      "others/全部/-": {
+        "ids": [],
+        "byDay": {}
+      },
+      "others/全部/重点": {
+        "ids": [],
+        "byDay": {}
+      },
+      "all/全部/-": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "byDay": {
+          "2026-01-03": [
+            "recI10",
+            "recI13"
+          ],
+          "2026-01-02": [
+            "recI10"
+          ],
+          "2026-01-01": [
+            "recI5"
+          ],
+          "2025-10-31": [
+            "recI14"
+          ]
+        }
+      },
+      "all/全部/重点": {
+        "ids": [
+          "recI10"
+        ],
+        "byDay": {
+          "2026-01-03": [
+            "recI10"
+          ],
+          "2026-01-02": [
+            "recI10"
+          ]
+        }
+      }
+    },
+    "todayView": {
+      "mine/全部/-": {
+        "buckets": {
+          "overdue": [],
+          "today": [
+            "recI1",
+            "recI3"
+          ],
+          "tomorrow": [
+            "recI4"
+          ],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 3,
+          "undated": 0,
+          "fixed": 0,
+          "done": 5,
+          "botsHidden": 0
+        }
+      },
+      "mine/全部/重点": {
+        "buckets": {
+          "overdue": [],
+          "today": [],
+          "tomorrow": [
+            "recI4"
+          ],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 3,
+          "undated": 0,
+          "fixed": 0,
+          "done": 5,
+          "botsHidden": 0
+        }
+      },
+      "others/全部/-": {
+        "buckets": {
+          "overdue": [
+            "recI2"
+          ],
+          "today": [],
+          "tomorrow": [],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 1,
+          "undated": 0,
+          "fixed": 0,
+          "done": 0,
+          "botsHidden": 0
+        }
+      },
+      "others/全部/重点": {
+        "buckets": {
+          "overdue": [],
+          "today": [],
+          "tomorrow": [],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 1,
+          "undated": 0,
+          "fixed": 0,
+          "done": 0,
+          "botsHidden": 0
+        }
+      },
+      "all/全部/-": {
+        "buckets": {
+          "overdue": [
+            "recI2"
+          ],
+          "today": [
+            "recI1",
+            "recI3"
+          ],
+          "tomorrow": [
+            "recI4"
+          ],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 4,
+          "undated": 0,
+          "fixed": 0,
+          "done": 5,
+          "botsHidden": 0
+        }
+      },
+      "all/全部/重点": {
+        "buckets": {
+          "overdue": [],
+          "today": [],
+          "tomorrow": [
+            "recI4"
+          ],
+          "dayAfter": []
+        },
+        "fixed": [],
+        "done": [],
+        "counts": {
+          "visible": 4,
+          "undated": 0,
+          "fixed": 0,
+          "done": 5,
+          "botsHidden": 0
+        }
+      }
+    },
+    "calendar": {
+      "mine": {
+        "inMonthDays": 31,
+        "cells": {
+          "2026-01-01": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-02": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-03": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-04": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-05": {
+            "itemIds": [
+              "recI1",
+              "recI3"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-06": {
+            "itemIds": [
+              "recI4"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-07": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-08": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-09": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-10": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-11": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-12": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-13": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-14": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-15": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-16": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-17": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-18": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-19": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-20": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-21": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-22": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-23": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-24": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-25": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-26": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-27": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-28": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-29": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-30": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-31": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          }
+        }
+      },
+      "others": {
+        "inMonthDays": 31,
+        "cells": {
+          "2026-01-01": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-02": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-03": {
+            "itemIds": [
+              "recI2"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-04": {
+            "itemIds": [
+              "recI8"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-05": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-06": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-07": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-08": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-09": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-10": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-11": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-12": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-13": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-14": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-15": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-16": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-17": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-18": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-19": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-20": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-21": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-22": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-23": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-24": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-25": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-26": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-27": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-28": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-29": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-30": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-31": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          }
+        }
+      },
+      "all": {
+        "inMonthDays": 31,
+        "cells": {
+          "2026-01-01": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-02": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-03": {
+            "itemIds": [
+              "recI2"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-04": {
+            "itemIds": [
+              "recI8"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-05": {
+            "itemIds": [
+              "recI1",
+              "recI3"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-06": {
+            "itemIds": [
+              "recI4"
+            ],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-07": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-08": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-09": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-10": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-11": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-12": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-13": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-14": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-15": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-16": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-17": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-18": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-19": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-20": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-21": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-22": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-23": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-24": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-25": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-26": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-27": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-28": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-29": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-30": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          },
+          "2026-01-31": {
+            "itemIds": [],
+            "routineCount": 0,
+            "routineDot": false
+          }
+        }
+      }
+    },
+    "routine": {
+      "groupIds": [],
+      "actIds": [],
+      "groups": 0,
+      "acts": 0
+    },
+    "daily": {
+      "open": {
+        "ids": [],
+        "visible": 0,
+        "open": 0,
+        "done": 0
+      },
+      "done": {
+        "ids": [],
+        "visible": 0,
+        "open": 0,
+        "done": 0
+      },
+      "all": {
+        "ids": [],
+        "visible": 0,
+        "open": 0,
+        "done": 0
+      }
+    },
+    "trashKinds": {
+      "all": []
+    },
+    "catalog": {
+      "p:行程": {
+        "open": 0,
+        "done": 0,
+        "cancelled": 0
+      },
+      "p:个人": {
+        "open": 2,
+        "done": 1,
+        "cancelled": 0
+      },
+      "p:工作": {
+        "open": 5,
+        "done": 3,
+        "cancelled": 1
+      },
+      "p:课程": {
+        "open": 0,
+        "done": 0,
+        "cancelled": 0
+      },
+      "p:其他": {
+        "open": 0,
+        "done": 0,
+        "cancelled": 0
+      },
+      "s:个人/家务": {
+        "open": 2,
+        "done": 1,
+        "cancelled": 0
+      },
+      "s:工作/甲公司事项": {
+        "open": 2,
+        "done": 2,
+        "cancelled": 1
+      },
+      "s:工作/重点": {
+        "open": 1,
+        "done": 1,
+        "cancelled": 0
+      },
+      "s:工作/乙公司": {
+        "open": 2,
+        "done": 0,
+        "cancelled": 0
+      },
+      "c:recC2": {
+        "open": 1,
+        "done": 1,
+        "cancelled": 0
+      },
+      "c:recC1": {
+        "open": 2,
+        "done": 2,
+        "cancelled": 1
+      },
+      "c:recC3": {
+        "open": 2,
+        "done": 1,
+        "cancelled": 0
+      },
+      "a:recC1/税务": {
+        "open": 2,
+        "done": 2,
+        "cancelled": 1
+      },
+      "a:recC2/乙": {
+        "open": 1,
+        "done": 1,
+        "cancelled": 0
+      },
+      "a:recC3/家": {
+        "open": 2,
+        "done": 1,
+        "cancelled": 0
+      }
+    },
+    "excel": {
+      "mine/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI12",
+          "recI3",
+          "recI4"
+        ],
+        "numbers": [
+          "U-P-00003-002",
+          "U-W-00001-002",
+          "U-W-00002-001",
+          "U-W-00004",
+          "U-W-00005"
+        ]
+      },
+      "mine/done": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "numbers": [
+          "U-P-00003-003",
+          "U-W-00001-001",
+          "U-W-00001-007",
+          "U-W-00002-002"
+        ]
+      },
+      "mine/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI12",
+          "recI13",
+          "recI14",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6"
+        ],
+        "numbers": [
+          "U-P-00003-002",
+          "U-P-00003-003",
+          "U-W-00001-001",
+          "U-W-00001-002",
+          "U-W-00001-004",
+          "U-W-00001-007",
+          "U-W-00002-001",
+          "U-W-00002-002",
+          "U-W-00004",
+          "U-W-00005"
+        ]
+      },
+      "others/open": {
+        "ids": [
+          "recI2",
+          "recI9"
+        ],
+        "numbers": [
+          "U-P-00003-001",
+          "U-W-00001-003"
+        ]
+      },
+      "others/done": {
+        "ids": [],
+        "numbers": []
+      },
+      "others/all": {
+        "ids": [
+          "recI2",
+          "recI9"
+        ],
+        "numbers": [
+          "U-P-00003-001",
+          "U-W-00001-003"
+        ]
+      },
+      "all/open": {
+        "ids": [
+          "recI1",
+          "recI11",
+          "recI12",
+          "recI2",
+          "recI3",
+          "recI4",
+          "recI9"
+        ],
+        "numbers": [
+          "U-P-00003-001",
+          "U-P-00003-002",
+          "U-W-00001-002",
+          "U-W-00001-003",
+          "U-W-00002-001",
+          "U-W-00004",
+          "U-W-00005"
+        ]
+      },
+      "all/done": {
+        "ids": [
+          "recI10",
+          "recI13",
+          "recI14",
+          "recI5"
+        ],
+        "numbers": [
+          "U-P-00003-003",
+          "U-W-00001-001",
+          "U-W-00001-007",
+          "U-W-00002-002"
+        ]
+      },
+      "all/all": {
+        "ids": [
+          "recI1",
+          "recI10",
+          "recI11",
+          "recI12",
+          "recI13",
+          "recI14",
+          "recI2",
+          "recI3",
+          "recI4",
+          "recI5",
+          "recI6",
+          "recI9"
+        ],
+        "numbers": [
+          "U-P-00003-001",
+          "U-P-00003-002",
+          "U-P-00003-003",
+          "U-W-00001-001",
+          "U-W-00001-002",
+          "U-W-00001-003",
+          "U-W-00001-004",
+          "U-W-00001-007",
+          "U-W-00002-001",
+          "U-W-00002-002",
+          "U-W-00004",
+          "U-W-00005"
+        ]
+      }
+    },
+    "download": {
+      "colCount": 16,
+      "ids": [
+        "recI1",
+        "recI10",
+        "recI11",
+        "recI12",
+        "recI13",
+        "recI14",
+        "recI2",
+        "recI3",
+        "recI4",
+        "recI5",
+        "recI6",
+        "recI8",
+        "recI9"
+      ],
+      "numbers": [
+        "U-P-00003-001",
+        "U-P-00003-002",
+        "U-P-00003-003",
+        "U-W-00001-001",
+        "U-W-00001-002",
+        "U-W-00001-003",
+        "U-W-00001-004",
+        "U-W-00001-006",
+        "U-W-00001-007",
+        "U-W-00002-001",
+        "U-W-00002-002",
+        "U-W-00004",
+        "U-W-00005"
+      ]
+    },
+    "hashesBefore": {
+      "99-System/bigcase/tables/GBOT多维表格-未完事项管理清单.json": "56dde9e3dffcd8670f6d9923b5f99b96a467fe73eb7424aeeb17ec5184684f0a",
+      "99-System/bigcase/tables/GBOT多维表格-下属日常工作清单-工程.json": "dd88655d970e0b56661b7c03f9774816ed173684f2134570687996211d63f475",
+      "99-System/bigcase/tables/GBOT多维表格-例行管理事项.json": "81f351910b6198cc14d2ae2d7cf72946dc5920ab1f5719bf99007d9f21a4f098",
+      "99-System/bigcase/tables/GBOT多维表格-临时追加工作记录.json": "67ecade78c2c1e50158c091cac82a9637e4891586e66c7d616854d265ee6699f",
+      "99-System/bigcase/tables/GBOT多维表格-下属飞书身份映射-工程.json": "cccec3daee6433f76762111f7475e0999b5c8f9403b8deb0a555527929c260d2",
+      "99-System/bigcase/tables/GBOT多维表格-日志记录-工程.json": "a5482f8964ae84620eda30893af26d48f644d0d669de80416df8fc85d1a5bc37",
+      "99-System/bigcase/categories.json": "e2be5384fba5765b46f5d7d7a4ec3151ba0470a2f0fb6f6b9370c470c8d42d7a",
+      "99-System/bigcase/case-order.json": "ee6561bad416d215a4484dcf1d8afa92d986df4259bfa96c9ea0c5087a622466",
+      "99-System/bigcase/trash.json": "37272aa4a7285607507fef2b7818d67867dc58a251417b9b6e5955cd2047877e",
+      "99-System/bigcase/day-marks.json": "b76d6b1b05320bb110d1e4b04b33b9807613774c6ee13b69b612c3ef362ad76d",
+      "99-System/bigcase/people.json": "d62bb7a663ca6425403b4dba2437b3b2ecd2ecd1083bf72907d091fd7bdb26f6",
+      "99-System/bigcase/plugin-status.json": "196017a0e34916efa223b5ae69c04ca3b5354c269765b39d053bffda438fdf86",
+      "99-System/bigcase/tables-merge.json": "c56e256299a1c3e4d35847a263b8fbc691423b678c23fcc03f786315c34196c5",
+      "99-System/bigcase/actions/2026-01-04.jsonl": "e4979f7b948ef4c4fe0ae31abb9d68970739bfa8ca5e1bdc2dd5e0f411911664"
+    },
+    "hashesAfter": {
+      "99-System/bigcase/tables/GBOT多维表格-未完事项管理清单.json": "56dde9e3dffcd8670f6d9923b5f99b96a467fe73eb7424aeeb17ec5184684f0a",
+      "99-System/bigcase/tables/GBOT多维表格-下属日常工作清单-工程.json": "dd88655d970e0b56661b7c03f9774816ed173684f2134570687996211d63f475",
+      "99-System/bigcase/tables/GBOT多维表格-例行管理事项.json": "81f351910b6198cc14d2ae2d7cf72946dc5920ab1f5719bf99007d9f21a4f098",
+      "99-System/bigcase/tables/GBOT多维表格-临时追加工作记录.json": "67ecade78c2c1e50158c091cac82a9637e4891586e66c7d616854d265ee6699f",
+      "99-System/bigcase/tables/GBOT多维表格-下属飞书身份映射-工程.json": "cccec3daee6433f76762111f7475e0999b5c8f9403b8deb0a555527929c260d2",
+      "99-System/bigcase/tables/GBOT多维表格-日志记录-工程.json": "a5482f8964ae84620eda30893af26d48f644d0d669de80416df8fc85d1a5bc37",
+      "99-System/bigcase/categories.json": "e2be5384fba5765b46f5d7d7a4ec3151ba0470a2f0fb6f6b9370c470c8d42d7a",
+      "99-System/bigcase/case-order.json": "ee6561bad416d215a4484dcf1d8afa92d986df4259bfa96c9ea0c5087a622466",
+      "99-System/bigcase/trash.json": "37272aa4a7285607507fef2b7818d67867dc58a251417b9b6e5955cd2047877e",
+      "99-System/bigcase/day-marks.json": "b76d6b1b05320bb110d1e4b04b33b9807613774c6ee13b69b612c3ef362ad76d",
+      "99-System/bigcase/people.json": "d62bb7a663ca6425403b4dba2437b3b2ecd2ecd1083bf72907d091fd7bdb26f6",
+      "99-System/bigcase/plugin-status.json": "196017a0e34916efa223b5ae69c04ca3b5354c269765b39d053bffda438fdf86",
+      "99-System/bigcase/tables-merge.json": "c56e256299a1c3e4d35847a263b8fbc691423b678c23fcc03f786315c34196c5",
+      "99-System/bigcase/actions/2026-01-04.jsonl": "e4979f7b948ef4c4fe0ae31abb9d68970739bfa8ca5e1bdc2dd5e0f411911664"
+    },
+    "writes": []
+  }
+}
