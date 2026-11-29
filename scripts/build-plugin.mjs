@@ -18,6 +18,126 @@ const notices = [
 const footer = "/* Bundled licenses for React, React DOM, and Scheduler\n"
   + [...new Set(notices)].join("\n\n") + "\n*/";
 
+const reactDomClientFile = "react-dom/cjs/react-dom-client.production.js";
+const replacements = [
+  {
+    name: "preinitScript",
+    search: `function preinitScript(src, options) {
+  previousDispatcher.X(src, options);
+  var ownerDocument = globalDocument;
+  if (ownerDocument && src) {
+    var scripts = getResourcesFromRoot(ownerDocument).hoistableScripts,
+      key = getScriptKey(src),
+      resource = scripts.get(key);
+    resource ||
+      ((resource = ownerDocument.querySelector(getScriptSelectorFromKey(key))),
+      resource ||
+        ((src = assign({ src: src, async: !0 }, options)),
+        (options = preloadPropsMap.get(key)) &&
+          adoptPreloadPropsForScript(src, options),
+        (resource = ownerDocument.createElement("script")),
+        markNodeAsHoistable(resource),
+        setInitialProperties(resource, "link", src),
+        ownerDocument.head.appendChild(resource)),
+      (resource = {
+        type: "script",
+        instance: resource,
+        count: 1,
+        state: null
+      }),
+      scripts.set(key, resource));
+  }
+}`,
+    replace: `function preinitScript(src, options) {
+  previousDispatcher.X(src, options);
+}`,
+  },
+  {
+    name: "preinitModuleScript",
+    search: `function preinitModuleScript(src, options) {
+  previousDispatcher.M(src, options);
+  var ownerDocument = globalDocument;
+  if (ownerDocument && src) {
+    var scripts = getResourcesFromRoot(ownerDocument).hoistableScripts,
+      key = getScriptKey(src),
+      resource = scripts.get(key);
+    resource ||
+      ((resource = ownerDocument.querySelector(getScriptSelectorFromKey(key))),
+      resource ||
+        ((src = assign({ src: src, async: !0, type: "module" }, options)),
+        (options = preloadPropsMap.get(key)) &&
+          adoptPreloadPropsForScript(src, options),
+        (resource = ownerDocument.createElement("script")),
+        markNodeAsHoistable(resource),
+        setInitialProperties(resource, "link", src),
+        ownerDocument.head.appendChild(resource)),
+      (resource = {
+        type: "script",
+        instance: resource,
+        count: 1,
+        state: null
+      }),
+      scripts.set(key, resource));
+  }
+}`,
+    replace: `function preinitModuleScript(src, options) {
+  previousDispatcher.M(src, options);
+}`,
+  },
+  {
+    name: "acquireResource script case",
+    search: `      case "script":
+        instance$274 = getScriptKey(props.src);
+        if (
+          (styleProps = hoistableRoot.querySelector(
+            getScriptSelectorFromKey(instance$274)
+          ))
+        )
+          return (
+            (resource.instance = styleProps),
+            markNodeAsHoistable(styleProps),
+            styleProps
+          );
+        instance = props;
+        if ((styleProps = preloadPropsMap.get(instance$274)))
+          (instance = assign({}, props)),
+            adoptPreloadPropsForScript(instance, styleProps);
+        hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
+        styleProps = hoistableRoot.createElement("script");
+        markNodeAsHoistable(styleProps);
+        setInitialProperties(styleProps, "link", instance);
+        hoistableRoot.head.appendChild(styleProps);
+        return (resource.instance = styleProps);`,
+    replace: `      case "script":
+        return resource.instance;`,
+  },
+];
+
+let patchCount = 0;
+const reactDomPatchPlugin = {
+  name: "react-dom-no-runtime-script",
+  setup(build) {
+    build.onLoad({ filter: /react-dom[\\/]cjs[\\/]react-dom-client\.production\.js$/ }, args => {
+      patchCount++;
+      let contents = readFileSync(args.path, "utf8");
+      for (const { name, search, replace } of replacements) {
+        const first = contents.indexOf(search);
+        if (first === -1) {
+          throw new Error(`react-dom patch "${name}" matched zero times`);
+        }
+        if (contents.indexOf(search, first + 1) !== -1) {
+          throw new Error(`react-dom patch "${name}" matched more than once`);
+        }
+        contents = contents.slice(0, first) + replace + contents.slice(first + search.length);
+      }
+      if (contents.includes('createElement("script")')) {
+        throw new Error('react-dom patch left createElement("script") in the bundle');
+      }
+      return { contents, loader: "js" };
+    });
+  },
+};
+
 const result = await build({
   entryPoints: ["src/app/main.ts"],
   outfile: join(dist, "main.js"),
@@ -33,7 +153,11 @@ const result = await build({
   minify: true,
   metafile: true,
   footer: { js: footer },
+  plugins: [reactDomPatchPlugin],
 });
+if (patchCount !== 1) {
+  throw new Error(`react-dom patch plugin ran ${patchCount} times, expected exactly once`);
+}
 for (const name of Object.keys(result.metafile.inputs)) {
   if (!name.startsWith("src/") && !name.startsWith("node_modules/")) {
     throw new Error(`Unexpected input outside the source and dependency folders: ${name}`);
