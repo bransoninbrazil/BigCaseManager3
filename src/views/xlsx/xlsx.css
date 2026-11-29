@@ -269,3 +269,7 @@
   }
   .bcm2-root .bcm2-xlsx-msg { padding: var(--bcm2-sp-3); }
 }
+
+.bcm2-xlsx-save-link {
+  display: none;
+}

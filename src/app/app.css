@@ -3,6 +3,14 @@
    DOM：/workspace/bcm2/b/dom-001.md §1。只用 var(--bcm2-*)。
    ===================================================================== */
 
+.ps-host {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 /* ---------- 根：容器查询的容器；视图区内部滚动，弹层层贴根 ---------- */
 .bcm2-root {
   container: bcm2 / inline-size;

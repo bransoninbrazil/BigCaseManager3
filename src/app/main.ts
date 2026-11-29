@@ -20,14 +20,6 @@ import { peopleView } from "../views/people/register";
 import { readVaultPath } from "./read-vault-path";
 import { LegacyEditionActive, loadEditionSettings } from "./edition-settings";
 
-function fillHost(host: HTMLElement): void {
-  host.style.height = "100%";
-  host.style.minHeight = "0";
-  host.style.overflow = "hidden";
-  host.style.display = "flex";
-  host.style.flexDirection = "column";
-}
-
 type PluginHost = {
   app: ConstructorParameters<typeof Plugin> extends never ? unknown : InstanceType<typeof Plugin>["app"];
   store?: Store;
@@ -55,7 +47,6 @@ const Base = createShellPlugin(
     errorTitle: "BigCaseManager3 加载失败",
     readVaultPath,
     render(host: HTMLElement) {
-      fillHost(host);
       const plugin = current;
       if (!plugin?.store || !plugin.clock) {
         showPaneError(host, plugin?.initError ?? new Error("插件未初始化"), {

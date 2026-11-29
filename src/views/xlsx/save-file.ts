@@ -10,7 +10,7 @@ export function saveFile(file: ExcelFile, doc: Document = document): boolean {
   const a = doc.createElement("a");
   a.href = href;
   a.download = file.filename;
-  a.style.display = "none";
+  a.className = "bcm2-xlsx-save-link";
   doc.body.appendChild(a);
   a.click();
   a.remove();

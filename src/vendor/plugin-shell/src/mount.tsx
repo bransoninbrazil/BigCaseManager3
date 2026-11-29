@@ -42,20 +42,9 @@ export class PaneErrorBoundary extends Component<BoundaryProps, BoundaryState> {
   }
 }
 
-function ensureStyle(styleId: string, styleText: string): void {
-  let el = document.getElementById(styleId) as HTMLStyleElement | null;
-  if (!el) {
-    el = document.createElement("style");
-    el.id = styleId;
-    document.head.appendChild(el);
-  }
-  if (el.textContent !== styleText) el.textContent = styleText;
-}
-
-export type MountOptions = { styleText?: string; styleId?: string };
+export type MountOptions = {};
 
 export function mountReact(host: HTMLElement, element: ReactElement, opts: MountOptions = {}): { unmount(): void } {
-  if (opts.styleText) ensureStyle(opts.styleId ?? "ps-style", opts.styleText);
   const root: Root = createRoot(host);
   root.render(<StrictMode><PaneErrorBoundary>{element}</PaneErrorBoundary></StrictMode>);
   return { unmount() { root.unmount(); } };

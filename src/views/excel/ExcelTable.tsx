@@ -49,7 +49,7 @@ export function ExcelTable(p: ExcelTableProps): ReactElement {
 
   useEffect(() => {
     if (p.addSignal > 0) addRow();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only p.addSignal should add a row; addRow identity must not retrigger
   }, [p.addSignal]);
 
   const commit = (rowId: string, col: ExcelCol, patch: ExcelPatch): void => {

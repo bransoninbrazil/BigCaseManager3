@@ -45,7 +45,7 @@ export function ExcelTextCell(p: ExcelTextCellProps): ReactElement {
       session.start(p.value);
     }
     if (!p.editing && session.editing) session.cancel();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sync start/cancel only when p.editing changes; session.editing must not loop this effect
   }, [p.editing]);
 
   // 设计师 0.0.7 实测：Enter/Tab 移到下一格后写入立即失败，表格已把 editing 收回（p.editing=false），
