@@ -18,7 +18,22 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - name: Only act while the committed manifest is exactly version 3.1.3
+        id: guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          committed=$(curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+            "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/manifest.json" \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          if [ "$committed" = "3.1.3" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Committed manifest version is $committed, not 3.1.3. Nothing is published or changed."
+          fi
       - name: Publish and verify the three installation files
+        if: steps.guard.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
