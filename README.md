@@ -6,6 +6,8 @@
 
 BigCaseManager3 is an Obsidian plugin for managing projects, tasks, owners, and schedules inside your vault. It offers an open-items list, a "Today" view, a calendar, routine and daily-task pages, a people page, and Excel import/export. Records are stored as table files inside your own vault.
 
+Current version: 3.1.5 (2026-11-29). Free, MIT license. Requires Obsidian 1.8.7 or later.
+
 > The plugin's user interface is currently in Chinese.
 
 ### Features
@@ -26,7 +28,17 @@ In Obsidian (1.8.7 or later), open **Settings > Community plugins > Browse**, se
 2. Follow the on-screen prompt to make the current device the write device before editing records.
 3. Add your own records.
 
-The [tutorial](docs/TUTORIAL.md) covers everyday use in Chinese, with a [short English guide](docs/TUTORIAL.md#english-quick-guide). [llms.txt](llms.txt) is a fact sheet for AI assistants.
+The [tutorial](docs/TUTORIAL.md) covers everyday use in Chinese, with a [short English guide](docs/TUTORIAL.md#english-quick-guide).
+
+### Documentation
+
+| File | For |
+|---|---|
+| [Tutorial](docs/TUTORIAL.md) | First-time users |
+| [FAQ](docs/FAQ.md) | Common questions, in English and Chinese |
+| [Changelog](CHANGELOG.md) | What changed in each version |
+| [llms.txt](llms.txt) | AI assistants: a short fact sheet |
+| [llms-full.txt](llms-full.txt) | AI assistants: all documentation in one file |
 
 ### Data, network, and permissions
 
@@ -59,6 +71,8 @@ MIT. See [LICENSE](LICENSE).
 
 BigCaseManager3 是一个 Obsidian 插件，用来在笔记库里管理项目、待办、日程和负责人。提供未完事项、「今天」、日历、例行、日常和人员等页面，并支持 Excel 导入导出。记录以表格文件的形式保存在你自己的笔记库中。
 
+当前版本：3.1.5（2026-11-29）。免费，MIT 许可。需要 Obsidian 1.8.7 或更新版本。
+
 > 插件界面目前为中文。
 
 ### 功能
@@ -79,7 +93,15 @@ BigCaseManager3 是一个 Obsidian 插件，用来在笔记库里管理项目、
 2. 按页面提示，先把当前设备设为写入设备，再编辑记录。
 3. 添加自己的记录。
 
-第一次用请看[使用教程](docs/TUTORIAL.md)，一步一步讲，附常见问题。[llms.txt](llms.txt) 是给 AI 助手看的信息汇总。
+### 说明文件
+
+| 文件 | 给谁看 |
+|---|---|
+| [使用教程](docs/TUTORIAL.md) | 第一次使用的人，一步一步讲 |
+| [常见问题](docs/FAQ.md) | 遇到提示看不懂，或想先了解数据和设备的人 |
+| [更新记录](CHANGELOG.md) | 想知道每个版本改了什么的人 |
+| [llms.txt](llms.txt) | AI 助手，集中列出准确信息 |
+| [llms-full.txt](llms-full.txt) | AI 助手，全部说明合成一个文件 |
 
 ### 数据、网络与权限
 

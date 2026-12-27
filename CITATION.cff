@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or write about this software, please cite it as below."
+type: software
+title: "BigCaseManager3"
+abstract: "BigCaseManager3 is a free, open-source (MIT) Obsidian plugin for managing projects, tasks, owners, and schedules inside your own vault, with a calendar, recurring routines, and Excel import and export. It works offline."
+authors:
+  - name: "bransoninbrazil"
+version: "3.1.5"
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/bransoninbrazil/BigCaseManager3"
+keywords:
+  - "obsidian"
+  - "obsidian-plugin"
+  - "project-management"
+  - "task-management"
+  - "calendar"
+  - "excel"

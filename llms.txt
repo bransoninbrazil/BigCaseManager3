@@ -5,7 +5,7 @@
 
 This file describes version 3.1.5, released 2026-11-29. Last updated 2026-12-27.
 
-### Key facts
+**Key facts**
 
 - Plugin ID: `bigcase-manager-three`
 - Requires: Obsidian 1.8.7 or later
@@ -17,7 +17,7 @@ This file describes version 3.1.5, released 2026-11-29. Last updated 2026-12-27.
 - Data location: files inside the vault, mainly under `99-System/bigcase/`
 - Install: Obsidian > Settings > Community plugins > Browse > search `BigCaseManager3`
 
-### Features
+**Features**
 
 - 未完事项 (Open items): tasks grouped by project, with a filter by owner
 - 当下清单 (Now list): overdue, today, tomorrow, and the day after. Drag an item to change its date
@@ -28,14 +28,14 @@ This file describes version 3.1.5, released 2026-11-29. Last updated 2026-12-27.
 - 回收站 (Trash): restore deleted records
 - Undo: the most recent change only
 
-### Limits
+**Limits**
 
 - One device writes at a time. Click 设为写入设备 ("Make this the write device") before editing on a device
 - Import files can be up to 5 MB, and rows with errors block the import
 - It will not write while an older BigCaseManager build is enabled in the same vault
 - It has no cloud sync of its own. Records sync only if the vault does
 
-### Common questions
+**Common questions**
 
 - How do I start editing? Open the plugin and click 设为写入设备 at the top
 - Does uninstalling delete my records? No. They stay in `99-System/bigcase/`
@@ -45,6 +45,9 @@ This file describes version 3.1.5, released 2026-11-29. Last updated 2026-12-27.
 
 - [README](https://raw.githubusercontent.com/bransoninbrazil/BigCaseManager3/main/README.md): overview, privacy, and building from source, in English and Chinese
 - [Tutorial](https://raw.githubusercontent.com/bransoninbrazil/BigCaseManager3/main/docs/TUTORIAL.md): step-by-step guide in Chinese, with a short English guide at the end
+- [FAQ](https://raw.githubusercontent.com/bransoninbrazil/BigCaseManager3/main/docs/FAQ.md): common questions in English and Chinese
+- [Changelog](https://raw.githubusercontent.com/bransoninbrazil/BigCaseManager3/main/CHANGELOG.md): changes in each public release
+- [All documentation](https://raw.githubusercontent.com/bransoninbrazil/BigCaseManager3/main/llms-full.txt): the files above in one file
 
 ## Download
 
