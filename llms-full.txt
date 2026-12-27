@@ -1,0 +1,330 @@
+# BigCaseManager3
+
+> BigCaseManager3 是免费开源的 Obsidian 插件，在自己的笔记库里管理项目、待办、负责人和日程，支持日历、例行事项和 Excel 导入导出，不联网。
+> English: BigCaseManager3 is a free, open-source (MIT) Obsidian plugin for managing projects, tasks, owners, and schedules inside your own vault, with a calendar, recurring routines, and Excel import and export. It works offline.
+
+本文件把 README、使用教程、常见问题和更新记录合在一起，方便 AI 一次读完。对应 3.1.5 版，更新于 2026-12-27。
+
+---
+
+来源：https://github.com/bransoninbrazil/BigCaseManager3/blob/main/README.md
+
+## BigCaseManager3
+
+[English](#english) | [中文](#中文)
+
+### English
+
+BigCaseManager3 is an Obsidian plugin for managing projects, tasks, owners, and schedules inside your vault. It offers an open-items list, a "Today" view, a calendar, routine and daily-task pages, a people page, and Excel import/export. Records are stored as table files inside your own vault.
+
+Current version: 3.1.5 (2026-11-29). Free, MIT license. Requires Obsidian 1.8.7 or later.
+
+> The plugin's user interface is currently in Chinese.
+
+#### Features
+
+- Track projects, tasks, owners, and due dates; filter open items by owner.
+- Follow up on deadlines in a calendar and a "Today" view.
+- Routine and daily-task pages.
+- Import and export your own records as Excel (`.xlsx`) files. Excel actions are always started by you.
+- Undo the most recent change.
+
+#### Install
+
+In Obsidian (1.8.7 or later), open **Settings > Community plugins > Browse**, search for `BigCaseManager3`, install it, and enable it. To install by hand, download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest) into `<your vault>/.obsidian/plugins/bigcase-manager-three/`.
+
+#### Getting started
+
+1. Run the command **打开 BigCaseManager3** ("Open BigCaseManager3", command palette) or click the ribbon icon.
+2. Follow the on-screen prompt to make the current device the write device before editing records.
+3. Add your own records.
+
+The [tutorial](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md) covers everyday use in Chinese, with a [short English guide](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md#english-quick-guide).
+
+#### Documentation
+
+| File | For |
+|---|---|
+| [Tutorial](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md) | First-time users |
+| [FAQ](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/FAQ.md) | Common questions, in English and Chinese |
+| [Changelog](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/CHANGELOG.md) | What changed in each version |
+| [llms.txt](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/llms.txt) | AI assistants: a short fact sheet |
+| [llms-full.txt](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/llms-full.txt) | AI assistants: all documentation in one file |
+
+#### Data, network, and permissions
+
+- Everything runs locally. The plugin makes **no network requests**, needs **no account or login**, has **no telemetry**, and shows no ads.
+- Records are read from and written to files inside the current vault (under `99-System/bigcase/`, plus helper folders next to it for safe-write logs and undo snapshots). The plugin does not access files outside the vault.
+- Small UI preferences are kept in Obsidian's local storage; device settings are kept in the plugin's `data.json`.
+- To avoid two builds writing the same records, the plugin reads the vault's `.obsidian/community-plugins.json` and, if present, the settings of an older internal build of this plugin (id `bigcase-manager-3`), and refuses to write while both are enabled.
+- The plugin is not desktop-only, but the first-run vault-path check uses a desktop-only API when it is available.
+
+#### Build from source
+
+Requirements: Node.js 20+ and [pnpm](https://pnpm.io) (the project pins `pnpm@11.25.0` in `package.json`; with Corepack enabled it is picked up automatically).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build        # writes dist/main.js, dist/styles.css, dist/manifest.json
+pnpm test             # unit and compatibility tests (all use fake data)
+pnpm run check        # typecheck + layer-boundary check + tests
+```
+
+To try it, copy `dist/main.js`, `dist/styles.css`, and `dist/manifest.json` into `<your vault>/.obsidian/plugins/bigcase-manager-three/`, then enable the plugin.
+
+Released builds contain `main.js` produced by `esbuild` (minified) from this source. The bundled third-party libraries are React, React DOM, and Scheduler (MIT); their notices are included at the end of `main.js`.
+
+#### License
+
+MIT. See [LICENSE](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/LICENSE).
+
+### 中文
+
+BigCaseManager3 是一个 Obsidian 插件，用来在笔记库里管理项目、待办、日程和负责人。提供未完事项、「今天」、日历、例行、日常和人员等页面，并支持 Excel 导入导出。记录以表格文件的形式保存在你自己的笔记库中。
+
+当前版本：3.1.5（2026-11-29）。免费，MIT 许可。需要 Obsidian 1.8.7 或更新版本。
+
+> 插件界面目前为中文。
+
+#### 功能
+
+- 管理项目、待办、负责人和截止日期，可按负责人筛选未完事项。
+- 在日历和「今天」页面跟进截止日期。
+- 例行事项与日常事项页面。
+- 导入、导出自己的记录（Excel `.xlsx`），导入导出均由你主动发起。
+- 可撤销最近一次修改。
+
+#### 安装
+
+在 Obsidian（1.8.7 或更新版本）里打开“设置 > 第三方插件 > 浏览”，搜索 `BigCaseManager3`，安装并启用。也可以到 [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放进 `<你的笔记库>/.obsidian/plugins/bigcase-manager-three/`。
+
+#### 开始使用
+
+1. 启用插件后，在命令面板选择「打开 BigCaseManager3」，或点击侧边栏图标。
+2. 按页面提示，先把当前设备设为写入设备，再编辑记录。
+3. 添加自己的记录。
+
+#### 说明文件
+
+| 文件 | 给谁看 |
+|---|---|
+| [使用教程](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md) | 第一次使用的人，一步一步讲 |
+| [常见问题](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/FAQ.md) | 遇到提示看不懂，或想先了解数据和设备的人 |
+| [更新记录](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/CHANGELOG.md) | 想知道每个版本改了什么的人 |
+| [llms.txt](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/llms.txt) | AI 助手，集中列出准确信息 |
+| [llms-full.txt](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/llms-full.txt) | AI 助手，全部说明合成一个文件 |
+
+#### 数据、网络与权限
+
+- 全部在本地运行：**不联网**、**无需账号登录**、**无遥测**、无广告。
+- 记录读写于当前笔记库内的文件（`99-System/bigcase/`，以及与之并列的安全写入日志、撤销快照目录），不访问笔记库以外的文件。
+- 界面偏好保存在 Obsidian 本地存储，设备设置保存在插件自己的 `data.json`。
+- 为避免两个版本同时写同一份记录，插件会读取库内 `.obsidian/community-plugins.json`，以及（若存在）本插件早期内部版本（id 为 `bigcase-manager-3`）的设置；两个版本同时启用时拒绝写入。
+
+#### 从源码构建
+
+需要 Node.js 20+ 和 [pnpm](https://pnpm.io)（`package.json` 固定了 `pnpm@11.25.0`，启用 Corepack 后会自动使用）。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build        # 生成 dist/main.js、dist/styles.css、dist/manifest.json
+pnpm test             # 单元与兼容性测试（均使用虚构数据）
+pnpm run check        # 类型检查 + 分层检查 + 测试
+```
+
+试用时，把 `dist/` 下三个文件复制到 `<你的笔记库>/.obsidian/plugins/bigcase-manager-three/` 后启用即可。
+
+发布的 `main.js` 由 `esbuild` 从本仓库源码压缩打包而成。内置的第三方库为 React、React DOM、Scheduler（MIT），其许可声明附在 `main.js` 末尾。
+
+#### 许可
+
+MIT，见 [LICENSE](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/LICENSE)。
+
+---
+
+来源：https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md
+
+## BigCaseManager3 使用教程
+
+适用版本：3.1.5。需要 Obsidian 1.8.7 或更新版本。插件界面是中文。
+
+[English quick guide](#english-quick-guide)
+
+### 一、安装
+
+**从 Obsidian 里安装（推荐）**
+
+1. 打开 Obsidian 的“设置 > 第三方插件”。如果还开着安全模式，先关闭它。
+2. 点“浏览”，搜索 `BigCaseManager3`，点“安装”，再点“启用”。
+
+**手动安装**
+
+1. 到 [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`。
+2. 在你的笔记库里新建文件夹 `.obsidian/plugins/bigcase-manager-three/`，把三个文件放进去。
+3. 重新打开 Obsidian，在“第三方插件”里启用 BigCaseManager3。
+
+### 二、第一次打开
+
+1. 点侧边栏的 BigCaseManager3 图标，或在命令面板里运行“打开 BigCaseManager3”。
+2. 如果顶部显示“本机还不是写入设备，只读”，点“设为写入设备”。
+
+为什么要这一步：笔记库可能同步在几台设备上，两台同时写容易冲突，所以一次只让一台设备写入，其他设备可以看。想换到另一台设备上编辑，就在那台设备上点“设为写入设备”。
+
+### 三、先弄懂几个词
+
+| 名称 | 意思 | 例子 |
+|---|---|---|
+| 一级、二级 | 分类。一级有行程、个人、工作、课程、其他，二级自己建 | 工作 > 客户项目 |
+| 大事项 | 一个项目或一件大事，放在某个分类下 | 新办公室装修 |
+| 未完事项 | 大事项下面要做的一件件事，有负责人和日期 | 确认水电图纸 |
+| 临时追加 | 不属于任何大事项的零散事情 | 给房东回电话 |
+| 例行 | 按周期重复的事 | 每周一交周报 |
+| 日常 | 挂在大事项下、需要跟踪完成百分比和进度说明的事 | 整理供应商资料 |
+
+### 四、添加第一件事
+
+1. 在“设置 > 人员”里添加负责人。
+2. 在“设置 > 目录”里，给要用的一级分类点“＋新建二级…”，建好二级分类。
+3. 打开“Excel 表格”，点“＋新建大事项”，填名称，选一级和二级。
+4. 点“＋新建事项”，选刚才的大事项，填写事项内容、负责人和计划完成日期。
+
+零散的小事不想挂大事项，把类型选成“临时追加”就行，但要填负责人。
+
+### 五、每天怎么用
+
+**未完事项**：所有没做完的事，按大事项分组，可以按负责人筛选。点圆点标记完成；右边的“更多”里可以标为急、延期或取消。
+
+**当下清单**：按日期分成已逾期、今天、明天、后天几张卡片，还会列出今天的例行和日常。把未完事项拖到另一天，日期就改好了。例行做完点一下打卡，也可以“只跳过今天”。
+
+**日历**：按周或按月看，不同一级分类用不同颜色。把事项拖到某天就能改日期。
+
+**例行**：添加会重复的事，周期可以按天、周、月、年设置。
+
+**日常**：记录完成百分比、当前状态和进度说明。
+
+### 六、用 Excel 批量导入和导出
+
+请在电脑上操作。
+
+1. 打开“Excel 表格”，点“上传”，再点“下载 17 列模板”。
+2. 按模板填好，保存成 `.xlsx`，文件不要超过 5MB。
+3. 选择这个文件。插件会先显示预览，标出新增、跳过和有错误的行。
+4. 有错误行时不能导入，改好文件再上传。没问题就点“确认导入”。
+
+点“下载”可以把记录导出成 Excel 文件。
+
+### 七、改错了怎么办
+
+- **撤销**：在“最近修改”里可以撤销，只能撤销最近一次。
+- **删除**：删掉的东西先进“回收站”，可以恢复。在回收站里选“彻底删除”后，就不能在插件里恢复了。
+- **取消事项**：取消后不能撤销，操作前会问你一次。
+
+### 常见问题
+
+见[常见问题](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/FAQ.md)。
+
+### English quick guide
+
+The interface is in Chinese. These are the labels you need first.
+
+1. Install: in Obsidian, open **Settings > Community plugins > Browse**, search for `BigCaseManager3`, then install and enable it.
+2. Open: run the command **打开 BigCaseManager3** or click its ribbon icon.
+3. Allow editing: click **设为写入设备** ("Make this the write device"). Only one device can write at a time.
+4. Add people under **设置 > 人员** (Settings > People) and categories under **设置 > 目录** (Settings > Catalog).
+5. Open **Excel 表格** (Excel table). Click **＋新建大事项** to add a project, then **＋新建事项** to add a task.
+
+| Label | Meaning |
+|---|---|
+| 未完事项 | Open items |
+| 当下清单 | Now list: overdue, today, tomorrow, the day after |
+| 日历 | Calendar |
+| 例行 | Routines (recurring) |
+| 日常 | Ongoing tasks with percent complete |
+| 回收站 | Trash |
+| 人员 | People |
+| 设置 | Settings |
+
+---
+
+来源：https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/FAQ.md
+
+## BigCaseManager3 FAQ / 常见问题
+
+Applies to version 3.1.5. 适用版本：3.1.5。[Tutorial / 使用教程](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md)
+
+### What is BigCaseManager3?
+
+BigCaseManager3 is a free, open-source (MIT) Obsidian plugin for managing projects, tasks, owners, and schedules inside your own vault. It has an open-items list, a calendar, recurring routines, and Excel import and export. It requires Obsidian 1.8.7 or later, and its interface is in Chinese.
+
+### Does BigCaseManager3 send my data anywhere?
+
+No. BigCaseManager3 makes no network requests, needs no account, and has no telemetry or ads. Records are files inside your vault, mainly under `99-System/bigcase/`.
+
+### Why is BigCaseManager3 read-only after I install it?
+
+Only one device can write at a time, so that synced vaults do not get conflicting edits. Click **设为写入设备** ("Make this the write device") at the top of the plugin to start editing.
+
+### Can I use BigCaseManager3 in English?
+
+Not yet. The interface is Chinese only. The [English quick guide](https://github.com/bransoninbrazil/BigCaseManager3/blob/main/docs/TUTORIAL.md#english-quick-guide) translates the main labels.
+
+### BigCaseManager3 是什么？
+
+BigCaseManager3 是免费开源（MIT）的 Obsidian 插件，在自己的笔记库里管理项目、待办、负责人和日程，支持日历、例行事项和 Excel 导入导出。需要 Obsidian 1.8.7 或更新版本。
+
+### 数据存在哪里？
+
+存在你自己的笔记库里，主要在 `99-System/bigcase/` 文件夹。插件不联网，不需要账号。备份笔记库时会一起备份。请不要手动改里面的文件。
+
+### 提示“旧插件还在启用”怎么办？
+
+在“第三方插件”里停用旧版的 BigCaseManager，再点“设为写入设备”。两个版本同时写同一份记录会出错，所以插件会先停下来。
+
+### 提示“另一台设备正在写入，本机只读”？
+
+写入权在另一台设备上。确认那边不再编辑后，在这台点“设为写入设备”。
+
+### 提示“已记为待写入”？
+
+这台不是写入设备，修改先排队，等写入设备处理后生效。
+
+### 提示“数据检查有待修项”？
+
+打开“设置 > 数据检查”，点“检查数据”，按报告处理。检查本身不会改文件。
+
+### 手机上能用吗？
+
+插件没有限制只能在电脑上用。Excel 上传和下载请在电脑上操作。
+
+### 卸载后数据会丢吗？
+
+记录在笔记库的 `99-System/bigcase/` 里，停用或卸载插件不会删除它。
+
+---
+
+遇到问题请到 [Issues](https://github.com/bransoninbrazil/BigCaseManager3/issues) 留言，写上插件版本和提示文字，不要贴真实的项目资料。
+
+---
+
+来源：https://github.com/bransoninbrazil/BigCaseManager3/blob/main/CHANGELOG.md
+
+## Changelog / 更新记录
+
+Public releases of BigCaseManager3, newest first. 公开发布的版本，新版本在最上面。
+
+### 3.1.5 (2026-11-29)
+
+- Same features as 3.1.4. The build now removes three unused runtime `createElement("script")` calls that came from React DOM.
+- 功能与 3.1.4 相同。构建时去掉了 React DOM 里三处插件用不到的 `createElement("script")`。
+
+### 3.1.4 (2026-11-29)
+
+- Same features as 3.1.3. Fixed three errors reported by the Obsidian community review.
+- 功能与 3.1.3 相同。修复了 Obsidian 社区审核指出的 3 个错误。
+
+### 3.1.3 (2026-11-21)
+
+- First public release. Enable it in an empty vault and add your own projects and people.
+- 第一个公开版本。在空白笔记库里启用后，可以自己建立事项和人员。
+
+Download each version from [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases).
