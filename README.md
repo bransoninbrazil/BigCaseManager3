@@ -16,11 +16,17 @@ BigCaseManager3 is an Obsidian plugin for managing projects, tasks, owners, and 
 - Import and export your own records as Excel (`.xlsx`) files. Excel actions are always started by you.
 - Undo the most recent change.
 
+### Install
+
+In Obsidian (1.8.7 or later), open **Settings > Community plugins > Browse**, search for `BigCaseManager3`, install it, and enable it. To install by hand, download `main.js`, `manifest.json`, and `styles.css` from [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest) into `<your vault>/.obsidian/plugins/bigcase-manager-three/`.
+
 ### Getting started
 
-1. Enable the plugin, then run the command **打开 BigCaseManager3** ("Open BigCaseManager3", command palette) or click the ribbon icon.
+1. Run the command **打开 BigCaseManager3** ("Open BigCaseManager3", command palette) or click the ribbon icon.
 2. Follow the on-screen prompt to make the current device the write device before editing records.
 3. Add your own records.
+
+The [tutorial](docs/TUTORIAL.md) covers everyday use in Chinese, with a [short English guide](docs/TUTORIAL.md#english-quick-guide). [llms.txt](llms.txt) is a fact sheet for AI assistants.
 
 ### Data, network, and permissions
 
@@ -63,11 +69,17 @@ BigCaseManager3 是一个 Obsidian 插件，用来在笔记库里管理项目、
 - 导入、导出自己的记录（Excel `.xlsx`），导入导出均由你主动发起。
 - 可撤销最近一次修改。
 
+### 安装
+
+在 Obsidian（1.8.7 或更新版本）里打开“设置 > 第三方插件 > 浏览”，搜索 `BigCaseManager3`，安装并启用。也可以到 [Releases](https://github.com/bransoninbrazil/BigCaseManager3/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放进 `<你的笔记库>/.obsidian/plugins/bigcase-manager-three/`。
+
 ### 开始使用
 
 1. 启用插件后，在命令面板选择「打开 BigCaseManager3」，或点击侧边栏图标。
 2. 按页面提示，先把当前设备设为写入设备，再编辑记录。
 3. 添加自己的记录。
+
+第一次用请看[使用教程](docs/TUTORIAL.md)，一步一步讲，附常见问题。[llms.txt](llms.txt) 是给 AI 助手看的信息汇总。
 
 ### 数据、网络与权限
 
